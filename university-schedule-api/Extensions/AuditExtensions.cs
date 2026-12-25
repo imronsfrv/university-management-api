@@ -1,4 +1,4 @@
-using university_schedule_api.Options;
+using university_schedule_api.Options.Audit;
 using university_schedule_api.Services.Audit;
 
 namespace university_schedule_api.Extensions;

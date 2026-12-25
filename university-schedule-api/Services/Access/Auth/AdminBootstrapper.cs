@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using university_schedule_api.Data;
+using university_schedule_api.DTOs.Access;
 using university_schedule_api.Entities.Access;
 using university_schedule_api.Options.Access;
 using university_schedule_api.Validators.Access;
@@ -47,12 +48,13 @@ public class AdminBootstrapper(
             return;
         }
 
-        if (password.Length is < PasswordRules.MinLength or > PasswordRules.MaxLength
-            || !password.Any(char.IsLetter) || !password.Any(char.IsDigit) || login.Length > 100)
+        // The same rules as for any other new user.
+        var check = new CreateUserRequestValidator().Validate(new CreateUserRequest(login, password, DisplayName));
+        if (!check.IsValid)
         {
             logger.LogError(
-                "Admin:Password needs {Min}-{Max} characters with letters and digits, Admin:Login at most 100",
-                PasswordRules.MinLength, PasswordRules.MaxLength);
+                "Admin:Login or Admin:Password is not acceptable: {Errors}",
+                string.Join(" ", check.Errors.Select(e => e.ErrorMessage)));
             return;
         }
 

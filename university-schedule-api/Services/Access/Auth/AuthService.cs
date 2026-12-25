@@ -35,7 +35,7 @@ public class AuthService(
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         var user = await db.Users
-            .FromSql($"SELECT * FROM dbo.Пользователи WITH (UPDLOCK, ROWLOCK) WHERE Логин = {request.Login}")
+            .FromSql($"SELECT * FROM dbo.Пользователи WITH (UPDLOCK, ROWLOCK) WHERE Логин = {request.Login} AND Удален = 0")
             .FirstOrDefaultAsync(cancellationToken);
         if (user is null)
         {

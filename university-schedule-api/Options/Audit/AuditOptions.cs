@@ -1,4 +1,4 @@
-namespace university_schedule_api.Options;
+namespace university_schedule_api.Options.Audit;
 
 /// <summary>Section Audit.</summary>
 public class AuditOptions

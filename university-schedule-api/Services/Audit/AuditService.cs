@@ -9,7 +9,7 @@ using university_schedule_api.Entities.Audit;
 using university_schedule_api.Enums;
 using university_schedule_api.Exceptions;
 using university_schedule_api.Extensions;
-using university_schedule_api.Options;
+using university_schedule_api.Options.Audit;
 
 namespace university_schedule_api.Services.Audit;
 
