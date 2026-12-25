@@ -1,5 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using university_schedule_api.Entities;
+using university_schedule_api.Data.Converters;
+using university_schedule_api.Entities.Access;
+using university_schedule_api.Entities.Audit;
+using university_schedule_api.Entities.Curricula;
+using university_schedule_api.Entities.Dictionaries;
+using university_schedule_api.Entities.Grading;
+using university_schedule_api.Entities.Schedule;
+using university_schedule_api.Entities.Structure;
+using university_schedule_api.Entities.Students;
+using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Data;
 

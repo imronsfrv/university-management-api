@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using university_schedule_api.Data;
 using university_schedule_api.Data.Audit;
 using university_schedule_api.Middleware;
-using university_schedule_api.Services;
+using university_schedule_api.Services.CurrentUser;
 
 namespace university_schedule_api.Extensions;
 

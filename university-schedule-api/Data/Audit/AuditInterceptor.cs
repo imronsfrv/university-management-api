@@ -6,8 +6,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
-using university_schedule_api.Entities;
-using university_schedule_api.Services;
+using university_schedule_api.Attributes;
+using university_schedule_api.Entities.Access;
+using university_schedule_api.Entities.Audit;
+using university_schedule_api.Enums;
+using university_schedule_api.Services.CurrentUser;
 
 namespace university_schedule_api.Data.Audit;
 
