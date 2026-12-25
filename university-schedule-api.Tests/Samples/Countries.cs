@@ -1,0 +1,36 @@
+using System.Linq.Expressions;
+using FluentValidation;
+using university_schedule_api.Controllers.Common;
+using university_schedule_api.Data;
+using university_schedule_api.DTOs.Common;
+using university_schedule_api.Entities.Dictionaries;
+using university_schedule_api.Services.Common;
+
+namespace university_schedule_api.Tests.Samples;
+
+// The smallest possible use of the base classes; the real dictionaries come with stage 4.
+
+public record CountryDto(int Id, string Name) : IDto;
+
+public record CountryRequest(string Name);
+
+public class CountryRequestValidator : AbstractValidator<CountryRequest>
+{
+    public CountryRequestValidator() => RuleFor(r => r.Name).NotEmpty().MaximumLength(100);
+}
+
+public class CountryService(AppDbContext db)
+    : CrudService<Country, CountryDto, PageRequest, CountryRequest>(db, new CountryRequestValidator())
+{
+    protected override Expression<Func<Country, CountryDto>> Projection => c => new CountryDto(c.Id, c.Name);
+
+    protected override SortMap<Country> Sorting { get; } = new SortMap<Country>().Add("name", c => c.Name);
+
+    protected override IQueryable<Country> Filter(IQueryable<Country> query, PageRequest request) =>
+        string.IsNullOrWhiteSpace(request.Search) ? query : query.Where(c => c.Name.Contains(request.Search));
+
+    protected override void Apply(Country entity, CountryRequest request) => entity.Name = request.Name;
+}
+
+public class CountriesController(ICrudService<CountryDto, PageRequest, CountryRequest> service)
+    : CrudController<CountryDto, PageRequest, CountryRequest>(service);

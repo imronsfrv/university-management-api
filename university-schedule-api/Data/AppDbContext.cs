@@ -1,5 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using university_schedule_api.Entities;
+using university_schedule_api.Data.Converters;
+using university_schedule_api.Entities.Access;
+using university_schedule_api.Entities.Audit;
+using university_schedule_api.Entities.Curricula;
+using university_schedule_api.Entities.Dictionaries;
+using university_schedule_api.Entities.Grading;
+using university_schedule_api.Entities.Schedule;
+using university_schedule_api.Entities.Structure;
+using university_schedule_api.Entities.Students;
+using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Data;
 
@@ -52,10 +61,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-        // The database has no cascade deletes, and EF must not cascade on its own either.
+        // Removing a record only marks it, so EF must leave the records that point to it alone.
         foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
         {
-            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+            foreignKey.DeleteBehavior = DeleteBehavior.ClientNoAction;
         }
     }
 }

@@ -27,4 +27,8 @@
         <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     </ItemGroup>
 
+    <ItemGroup>
+        <Content Include="appsettings.yaml;appsettings.Development.yaml;Resources\**\*.yaml" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>

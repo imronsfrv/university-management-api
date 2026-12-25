@@ -1,0 +1,14 @@
+using university_schedule_api.Errors;
+
+namespace university_schedule_api.Exceptions;
+
+/// <summary>An expected failure; <paramref name="key"/> names its message in Resources/errors.yaml.</summary>
+public class AppException(int statusCode, string key) : Exception(key)
+{
+    public int StatusCode { get; } = statusCode;
+    public string Key { get; } = key;
+
+    public static AppException BadRequest(string key = ErrorKeys.BadRequest) => new(StatusCodes.Status400BadRequest, key);
+    public static AppException NotFound(string key = ErrorKeys.NotFound) => new(StatusCodes.Status404NotFound, key);
+    public static AppException Conflict(string key = ErrorKeys.Conflict) => new(StatusCodes.Status409Conflict, key);
+}
