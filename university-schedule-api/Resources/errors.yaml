@@ -11,6 +11,12 @@ unsupported_media_type: Неподдерживаемый формат данны
 server_error: Внутренняя ошибка сервера
 unknown_error: Ошибка
 
+# login
+invalid_credentials: Неверный логин или пароль. После нескольких неудачных попыток вход временно блокируется.
+account_disabled: Учётная запись отключена
+invalid_refresh_token: Сессия истекла, войдите снова
+invalid_current_password: Текущий пароль указан неверно
+
 # input
 validation_failed: Проверьте правильность заполнения полей
 invalid_value: Недопустимое значение

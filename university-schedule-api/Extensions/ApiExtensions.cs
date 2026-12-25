@@ -37,6 +37,7 @@ public static class ApiExtensions
         }
 
         app.UseCors();
+        app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();
 

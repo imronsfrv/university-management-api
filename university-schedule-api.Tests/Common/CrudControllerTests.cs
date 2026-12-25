@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Moq;
@@ -11,6 +12,7 @@ using university_schedule_api.DTOs.Common;
 using university_schedule_api.Exceptions;
 using university_schedule_api.Extensions;
 using university_schedule_api.Services.Common;
+using university_schedule_api.Tests.Infrastructure;
 using university_schedule_api.Tests.Samples;
 
 namespace university_schedule_api.Tests.Common;
@@ -27,7 +29,13 @@ public class CrudControllerTests : IAsyncLifetime
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = Environments.Development });
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddSerilog();
+        builder.Configuration.AddInMemoryCollection(TestSettings.Jwt);
         builder.Services.AddApi();
+        // Never opened: the services behind the controller are mocked.
+        builder.Configuration.AddInMemoryCollection(
+            new Dictionary<string, string?> { ["ConnectionStrings:Default"] = "Server=unused" });
+        builder.Services.AddDatabase(builder.Configuration);
+        builder.Services.AddAuth(builder.Configuration);
         builder.Services.AddFrontendCors(builder.Configuration);
         builder.Services.AddControllers().AddApplicationPart(typeof(CountriesController).Assembly);
         builder.Services.AddSingleton(_service.Object);

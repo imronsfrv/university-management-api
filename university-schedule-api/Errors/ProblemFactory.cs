@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,7 +28,7 @@ public class ProblemFactory(ErrorMessages errors)
     }
 
     public ValidationProblemDetails Validation(ValidationException exception) => Validation(exception.Errors
-        .GroupBy(e => e.PropertyName)
+        .GroupBy(e => JsonNamingPolicy.CamelCase.ConvertName(e.PropertyName))
         .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray()));
 
     public ValidationProblemDetails Validation(IDictionary<string, string[]> fields)

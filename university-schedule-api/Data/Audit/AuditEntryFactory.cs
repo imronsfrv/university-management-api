@@ -101,6 +101,7 @@ internal static class AuditEntryFactory
             return user.Id;
         }
 
-        return entry.Metadata.FindProperty("UserId") is null ? null : (int?)entry.Property("UserId").CurrentValue;
+        // Sessions are not account changes, although they belong to a user.
+        return entry.Entity is RefreshToken || entry.Metadata.FindProperty("UserId") is null ? null : (int?)entry.Property("UserId").CurrentValue;
     }
 }

@@ -4,8 +4,12 @@ namespace university_schedule_api.Services.CurrentUser;
 
 public class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
+    private int? _actingUserId;
+
+    public void ActAs(int userId) => _actingUserId = userId;
+
     public int? UserId =>
-        int.TryParse(accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+        _actingUserId ?? (int.TryParse(accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null);
 
     public string? IpAddress
     {

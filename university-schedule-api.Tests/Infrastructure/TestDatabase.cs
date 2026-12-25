@@ -21,6 +21,8 @@ public partial class TestDatabase : IAsyncLifetime
 
     private string _connectionString = null!;
 
+    public string ConnectionString => _connectionString;
+
     public async Task InitializeAsync()
     {
         var configured = new ConfigurationBuilder()
