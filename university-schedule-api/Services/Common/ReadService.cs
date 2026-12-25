@@ -30,14 +30,26 @@ public abstract class ReadService<TEntity, TDto, TQuery>(AppDbContext db) : IRea
     /// <summary>Search and filters of the list.</summary>
     protected virtual IQueryable<TEntity> Filter(IQueryable<TEntity> query, TQuery request) => query;
 
-    public Task<PagedResult<TDto>> GetPageAsync(TQuery request, CancellationToken cancellationToken) =>
-        Sorting.Apply(Filter(Scope(Db.Set<TEntity>().AsNoTracking()), request), request)
+    /// <summary>Fills in what the database cannot, such as the actions allowed for each record.</summary>
+    protected virtual Task<IReadOnlyList<TDto>> CompleteAsync(
+        IReadOnlyList<TDto> items, CancellationToken cancellationToken) => Task.FromResult(items);
+
+    public async Task<PagedResult<TDto>> GetPageAsync(TQuery request, CancellationToken cancellationToken)
+    {
+        var page = await Sorting.Apply(Filter(Scope(Db.Set<TEntity>().AsNoTracking()), request), request)
             .ToPagedResultAsync(request, Projection, cancellationToken);
 
-    public async Task<TDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-        await Scope(Db.Set<TEntity>().AsNoTracking())
+        return page with { Items = await CompleteAsync(page.Items, cancellationToken) };
+    }
+
+    public async Task<TDto> GetByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        var item = await Scope(Db.Set<TEntity>().AsNoTracking())
             .Where(e => e.Id == id)
             .Select(Projection)
             .FirstOrDefaultAsync(cancellationToken)
-        ?? throw AppException.NotFound();
+            ?? throw AppException.NotFound();
+
+        return (await CompleteAsync([item], cancellationToken))[0];
+    }
 }

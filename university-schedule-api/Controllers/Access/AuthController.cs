@@ -2,13 +2,32 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using university_schedule_api.DTOs.Access;
 using university_schedule_api.Services.Access.Auth;
+using university_schedule_api.Services.Access.Permissions;
 
 namespace university_schedule_api.Controllers.Access;
 
 [ApiController]
 [Route("api/v1/[controller]")]
-public class AuthController(IAuthService auth) : ControllerBase
+public class AuthController(IAuthService auth, ICurrentAccess current) : ControllerBase
 {
+    /// <summary>The logged in user, their permissions and menu.</summary>
+    [Authorize]
+    [HttpGet("me")]
+    public ActionResult<CurrentUserResponse> Me()
+    {
+        var user = current.User!;
+        return new CurrentUserResponse(
+            user.UserId,
+            user.Login,
+            user.DisplayName,
+            user.Roles.Select(r => new CurrentRoleDto(r.Name, r.Title, r.FacultyId)).ToList(),
+            user.Grants.Select(g => g.Permission).Distinct().Order(StringComparer.Ordinal)
+                .Select(name => (name, access: user.Find(name)!))
+                .Select(p => new CurrentPermissionDto(p.name, p.access.All, p.access.FacultyIds, p.access.Own))
+                .ToList(),
+            Menu.For(user));
+    }
+
     [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<TokenResponse>> Login(LoginRequest request, CancellationToken cancellationToken) =>

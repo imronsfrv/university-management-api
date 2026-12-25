@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using FluentValidation;
+using university_schedule_api.Attributes;
 using university_schedule_api.Controllers.Common;
 using university_schedule_api.Data;
 using university_schedule_api.DTOs.Common;
@@ -32,5 +33,13 @@ public class CountryService(AppDbContext db)
     protected override void Apply(Country entity, CountryRequest request) => entity.Name = request.Name;
 }
 
+[ResourcePermissions("dictionaries.read", "dictionaries.manage")]
 public class CountriesController(ICrudService<CountryDto, PageRequest, CountryRequest> service)
     : CrudController<CountryDto, PageRequest, CountryRequest>(service);
+
+/// <summary>A service that may work only with some of the records.</summary>
+public class LimitedCountryService(AppDbContext db, string prefix) : CountryService(db)
+{
+    protected override IQueryable<Country> Scope(IQueryable<Country> query) =>
+        query.Where(c => c.Name.StartsWith(prefix));
+}

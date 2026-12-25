@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using university_schedule_api.DTOs.Access;
 using university_schedule_api.Tests.Infrastructure;
@@ -133,6 +134,38 @@ public class AuthTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(user.Login, TestUsers.Password)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await LoginAsync(user.Login, "Novyj-12345")).StatusCode);
         Assert.NotEmpty(tokens.RefreshToken);
+    }
+
+    [Fact]
+    public async Task Me_returns_the_rights_and_menu_and_disabling_works_at_once()
+    {
+        var admin = await TestUsers.CreateAsync(database, "Admin");
+        var client = await _api.LoginAsync(admin.Login);
+
+        var me = await ResponseAssert.OkAsync<CurrentUserResponse>(await client.GetAsync("/api/v1/auth/me"));
+        await using (var context = database.CreateContext())
+        {
+            (await context.Users.SingleAsync(u => u.Id == admin.Id)).IsActive = false;
+            await context.SaveChangesAsync();
+        }
+
+        var afterwards = await client.GetAsync("/api/v1/auth/me");
+
+        Assert.Equal("Admin", Assert.Single(me.Roles).Name);
+        Assert.Contains(me.Permissions, p => p is { Name: "users.manage", All: true });
+        Assert.Equal(["users", "audit"], me.Menu.Select(m => m.Key));
+        await ResponseAssert.ProblemAsync(afterwards, HttpStatusCode.Unauthorized, "not_auth");
+    }
+
+    [Fact]
+    public async Task The_api_document_marks_the_endpoints_that_need_a_token()
+    {
+        var document = await _api.Client.GetFromJsonAsync<JsonElement>("/openapi/v1.json");
+
+        var paths = document.GetProperty("paths");
+        Assert.True(paths.GetProperty("/api/v1/Auth/me").GetProperty("get").TryGetProperty("security", out var security));
+        Assert.True(security[0].TryGetProperty("Bearer", out _));
+        Assert.False(paths.GetProperty("/api/v1/Auth/login").GetProperty("post").TryGetProperty("security", out _));
     }
 
     [Fact]

@@ -24,7 +24,7 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
         var entity = new TEntity();
         Apply(entity, request);
         Db.Add(entity);
-        await Db.SaveChangesAsync(cancellationToken);
+        await SaveInScopeAsync(entity, cancellationToken);
 
         return await GetByIdAsync(entity.Id, cancellationToken);
     }
@@ -35,7 +35,7 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
 
         var entity = await LoadAsync(id, cancellationToken);
         Apply(entity, request);
-        await Db.SaveChangesAsync(cancellationToken);
+        await SaveInScopeAsync(entity, cancellationToken);
 
         return await GetByIdAsync(id, cancellationToken);
     }
@@ -44,6 +44,22 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
     {
         Db.Remove(await LoadAsync(id, cancellationToken));
         await Db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Saves only if the record ends up inside <c>Scope</c>: nobody may create a record for another
+    /// faculty, or move one there.
+    /// </summary>
+    private async Task SaveInScopeAsync(TEntity entity, CancellationToken cancellationToken)
+    {
+        await using var transaction = await Db.Database.BeginTransactionAsync(cancellationToken);
+        await Db.SaveChangesAsync(cancellationToken);
+        if (!await Scope(Db.Set<TEntity>()).AnyAsync(e => e.Id == entity.Id, cancellationToken))
+        {
+            throw AppException.Forbidden();
+        }
+
+        await transaction.CommitAsync(cancellationToken);
     }
 
     private async Task<TEntity> LoadAsync(int id, CancellationToken cancellationToken) =>
