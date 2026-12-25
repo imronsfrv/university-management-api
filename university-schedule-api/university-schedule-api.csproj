@@ -19,6 +19,9 @@
         </PackageReference>
         <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
         <PackageReference Include="NetEscapades.Configuration.Yaml" Version="3.1.0" />
+        <!-- Pinned above what their parents ask for, which have known vulnerabilities. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+        <PackageReference Include="YamlDotNet" Version="18.1.2" />
         <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
         <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
         <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
