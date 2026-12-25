@@ -1,0 +1,44 @@
+namespace university_schedule_api.Entities;
+
+public class Student
+{
+    public int Id { get; set; }
+    public string LastName { get; set; } = null!;
+    public string FirstName { get; set; } = null!;
+    public string? MiddleName { get; set; }
+    public DateOnly BirthDate { get; set; }
+    public string Gender { get; set; } = null!;
+    public int? NationalityId { get; set; }
+    public int? BirthCountryId { get; set; }
+    public string? Region { get; set; }
+    public string? City { get; set; }
+    public string? District { get; set; }
+    public string? VillageCouncil { get; set; }
+    public string? Village { get; set; }
+    public string? Address { get; set; }
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
+    [AuditMasked]
+    public byte[]? Photo { get; set; }
+    public string? Education { get; set; }
+    public bool IsMilitaryLiable { get; set; }
+    public string? MilitaryBranch { get; set; }
+    public string? MilitaryUnit { get; set; }
+    public string? MilitaryRank { get; set; }
+    public bool? IsOrphan { get; set; }
+    public bool? HasDisability { get; set; }
+    public string? MaritalStatus { get; set; }
+    public short ChildrenCount { get; set; }
+    public string? StudyForm { get; set; }
+    public int StatusId { get; set; }
+
+    public Nationality? Nationality { get; set; }
+    public StudentStatus Status { get; set; } = null!;
+    public Country? BirthCountry { get; set; }
+    public ICollection<StudentDocument> StudentDocuments { get; } = [];
+    public ICollection<Grade> Grades { get; } = [];
+    public User? User { get; set; }
+    public ICollection<Attendance> Attendances { get; } = [];
+    public ICollection<StudentParent> StudentParents { get; } = [];
+    public ICollection<Enrollment> Enrollments { get; } = [];
+}

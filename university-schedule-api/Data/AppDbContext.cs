@@ -1,0 +1,61 @@
+using Microsoft.EntityFrameworkCore;
+using university_schedule_api.Entities;
+
+namespace university_schedule_api.Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<AcademicYear> AcademicYears => Set<AcademicYear>();
+    public DbSet<Assessment> Assessments => Set<Assessment>();
+    public DbSet<Attendance> Attendances => Set<Attendance>();
+    public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ClassroomType> ClassroomTypes => Set<ClassroomType>();
+    public DbSet<Classroom> Classrooms => Set<Classroom>();
+    public DbSet<ControlForm> ControlForms => Set<ControlForm>();
+    public DbSet<Country> Countries => Set<Country>();
+    public DbSet<Curriculum> Curricula => Set<Curriculum>();
+    public DbSet<CurriculumItem> CurriculumItems => Set<CurriculumItem>();
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<EducationType> EducationTypes => Set<EducationType>();
+    public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<Faculty> Faculties => Set<Faculty>();
+    public DbSet<Grade> Grades => Set<Grade>();
+    public DbSet<Group> Groups => Set<Group>();
+    public DbSet<LessonType> LessonTypes => Set<LessonType>();
+    public DbSet<Lesson> Lessons => Set<Lesson>();
+    public DbSet<Nationality> Nationalities => Set<Nationality>();
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<ScheduleEntry> ScheduleEntries => Set<ScheduleEntry>();
+    public DbSet<Semester> Semesters => Set<Semester>();
+    public DbSet<Specialty> Specialties => Set<Specialty>();
+    public DbSet<StudentDocument> StudentDocuments => Set<StudentDocument>();
+    public DbSet<StudentParent> StudentParents => Set<StudentParent>();
+    public DbSet<StudentStatus> StudentStatuses => Set<StudentStatus>();
+    public DbSet<Student> Students => Set<Student>();
+    public DbSet<Subject> Subjects => Set<Subject>();
+    public DbSet<TeacherDocument> TeacherDocuments => Set<TeacherDocument>();
+    public DbSet<Teacher> Teachers => Set<Teacher>();
+    public DbSet<TeachingAssignment> TeachingAssignments => Set<TeachingAssignment>();
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+    public DbSet<User> Users => Set<User>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        // The database has no cascade deletes, and EF must not cascade on its own either.
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+        {
+            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+        }
+    }
+}
