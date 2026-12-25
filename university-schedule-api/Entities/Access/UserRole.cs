@@ -1,10 +1,10 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Structure;
 
 namespace university_schedule_api.Entities.Access;
 
-public class UserRole
+public class UserRole : BaseEntity
 {
-    public int Id { get; set; }
     public int UserId { get; set; }
     public int RoleId { get; set; }
     public int? FacultyId { get; set; }

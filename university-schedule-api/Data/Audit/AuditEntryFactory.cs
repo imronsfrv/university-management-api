@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using university_schedule_api.Attributes;
 using university_schedule_api.Entities.Access;
 using university_schedule_api.Entities.Audit;
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Enums;
 
 namespace university_schedule_api.Data.Audit;
@@ -17,6 +18,11 @@ internal static class AuditEntryFactory
     /// <summary>Null for a "modified" entity in which no value actually differs.</summary>
     public static AuditLogEntry? Create(EntityEntry entry, EntityState state)
     {
+        if (state == EntityState.Modified && IsSoftDelete(entry))
+        {
+            state = EntityState.Deleted;
+        }
+
         var key = entry.Metadata.FindPrimaryKey()!.Properties;
         var singleKey = key is [{ } only] && only.ClrType == typeof(int) ? only : null;
         var changes = new List<AuditChange>();
@@ -30,7 +36,10 @@ internal static class AuditEntryFactory
 
         foreach (var property in entry.Properties)
         {
-            if (property.Metadata == singleKey)
+            // The deletion flag is noise in a new or removed record; its change is shown when one is restored.
+            if (property.Metadata == singleKey
+                || IsMarked<AuditIgnoreAttribute>(property)
+                || property.Metadata.Name == nameof(IEntity.IsDeleted) && state != EntityState.Modified)
             {
                 continue;
             }
@@ -48,19 +57,13 @@ internal static class AuditEntryFactory
                 {
                     continue;
                 }
-
-                // Users are deactivated instead of deleted.
-                if (changed && entry.Entity is User && property.Metadata.Name == nameof(User.IsActive) && newValue is false)
-                {
-                    operation = AuditOperation.Deleted;
-                }
             }
             else if (oldValue is null && newValue is null)
             {
                 continue;
             }
 
-            if (property.Metadata.PropertyInfo?.IsDefined(typeof(AuditMaskedAttribute)) == true)
+            if (IsMarked<AuditMaskedAttribute>(property))
             {
                 oldValue = oldValue is null ? null : Mask;
                 newValue = newValue is null ? null : Mask;
@@ -83,6 +86,12 @@ internal static class AuditEntryFactory
             Changes = AuditJson.Serialize(changes)
         };
     }
+
+    private static bool IsSoftDelete(EntityEntry entry) =>
+        entry.Entity is IEntity { IsDeleted: true } && entry.Property(nameof(IEntity.IsDeleted)).OriginalValue is false;
+
+    private static bool IsMarked<TAttribute>(PropertyEntry property) where TAttribute : Attribute =>
+        property.Metadata.PropertyInfo?.IsDefined(typeof(TAttribute)) == true;
 
     /// <summary>Whose account the change is about: the user itself, or anything that has a UserId.</summary>
     private static int? TargetUserId(EntityEntry entry)

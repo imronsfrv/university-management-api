@@ -1,3 +1,4 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Grading;
 using university_schedule_api.Entities.Schedule;
 using university_schedule_api.Entities.Structure;
@@ -5,9 +6,8 @@ using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Entities.Curricula;
 
-public class TeachingAssignment
+public class TeachingAssignment : BaseEntity
 {
-    public int Id { get; set; }
     public int SubjectId { get; set; }
     public int TeacherId { get; set; }
     public int GroupId { get; set; }

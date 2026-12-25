@@ -1,10 +1,10 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Schedule;
 
 namespace university_schedule_api.Entities.Structure;
 
-public class Classroom
+public class Classroom : BaseEntity
 {
-    public int Id { get; set; }
     public int Number { get; set; }
     public string? Name { get; set; }
     public int ClassroomTypeId { get; set; }

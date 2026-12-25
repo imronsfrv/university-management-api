@@ -1,8 +1,9 @@
+using university_schedule_api.Entities.Common;
+
 namespace university_schedule_api.Entities.Curricula;
 
-public class Semester
+public class Semester : BaseEntity
 {
-    public int Id { get; set; }
     public int AcademicYearId { get; set; }
     public byte Number { get; set; }
     public DateOnly StartDate { get; set; }

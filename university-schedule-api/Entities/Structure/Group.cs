@@ -1,12 +1,12 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Curricula;
 using university_schedule_api.Entities.Schedule;
 using university_schedule_api.Entities.Students;
 
 namespace university_schedule_api.Entities.Structure;
 
-public class Group
+public class Group : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public int SpecialtyId { get; set; }
     public byte Course { get; set; }

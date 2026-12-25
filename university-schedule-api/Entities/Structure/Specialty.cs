@@ -1,10 +1,10 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Curricula;
 
 namespace university_schedule_api.Entities.Structure;
 
-public class Specialty
+public class Specialty : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public int DepartmentId { get; set; }
 

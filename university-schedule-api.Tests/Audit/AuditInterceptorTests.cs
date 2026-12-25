@@ -86,7 +86,7 @@ public class AuditInterceptorTests(TestDatabase database)
     }
 
     [Fact]
-    public async Task Deactivating_a_user_is_recorded_as_deletion()
+    public async Task Deactivating_a_user_is_a_change_and_deleting_is_a_deletion()
     {
         await using var context = CreateContext();
         var user = NewUser();
@@ -96,9 +96,16 @@ public class AuditInterceptorTests(TestDatabase database)
         user.IsActive = false;
         await context.SaveChangesAsync();
 
-        var entry = await LastEntryAsync(context, nameof(User), user.Id);
-        Assert.Equal(AuditOperation.Deleted, entry.Operation);
-        Assert.Equal(("isActive", "True", "False"), Assert.Single(Changes(entry)));
+        var deactivated = await LastEntryAsync(context, nameof(User), user.Id);
+        context.Remove(user);
+        await context.SaveChangesAsync();
+        var deleted = await LastEntryAsync(context, nameof(User), user.Id);
+
+        Assert.Equal(AuditOperation.Modified, deactivated.Operation);
+        Assert.Equal(("isActive", "True", "False"), Assert.Single(Changes(deactivated)));
+        Assert.Equal(AuditOperation.Deleted, deleted.Operation);
+        Assert.All(Changes(deleted), change => Assert.Null(change.New));
+        Assert.Contains(("passwordHash", "******", null), Changes(deleted));
     }
 
     [Fact]

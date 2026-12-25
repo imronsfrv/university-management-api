@@ -1,11 +1,11 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Students;
 using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Entities.Grading;
 
-public class Grade
+public class Grade : BaseEntity
 {
-    public int Id { get; set; }
     public int AssessmentId { get; set; }
     public int StudentId { get; set; }
     public byte Attempt { get; set; } = 1;

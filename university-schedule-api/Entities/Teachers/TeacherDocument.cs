@@ -1,10 +1,10 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Dictionaries;
 
 namespace university_schedule_api.Entities.Teachers;
 
-public class TeacherDocument
+public class TeacherDocument : BaseEntity
 {
-    public int Id { get; set; }
     public int TeacherId { get; set; }
     public string DocumentType { get; set; } = null!;
     public string? Series { get; set; }

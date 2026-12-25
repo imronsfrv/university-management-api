@@ -1,11 +1,11 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Curricula;
 using university_schedule_api.Entities.Grading;
 
 namespace university_schedule_api.Entities.Dictionaries;
 
-public class ControlForm
+public class ControlForm : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public bool IsPassFail { get; set; }
 

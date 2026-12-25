@@ -1,16 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Students;
 
 namespace university_schedule_api.Data.Configurations.Students;
 
-public class StudentDocumentConfiguration : IEntityTypeConfiguration<StudentDocument>
+public class StudentDocumentConfiguration : BaseEntityConfiguration<StudentDocument>
 {
-    public void Configure(EntityTypeBuilder<StudentDocument> builder)
-    {
-        builder.ToTable("ДокументыСтудентов");
+    protected override string TableName => "ДокументыСтудентов";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<StudentDocument> builder)
+    {
         builder.Property(e => e.StudentId).HasColumnName("КодСтудента");
         builder.Property(e => e.DocumentType).HasColumnName("ВидДокумента").HasMaxLength(100);
         builder.Property(e => e.Series).HasColumnName("Серия").HasMaxLength(30);

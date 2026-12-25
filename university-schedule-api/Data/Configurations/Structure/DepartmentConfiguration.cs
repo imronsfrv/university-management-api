@@ -1,20 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Structure;
 
 namespace university_schedule_api.Data.Configurations.Structure;
 
-public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
+public class DepartmentConfiguration : BaseEntityConfiguration<Department>
 {
-    public void Configure(EntityTypeBuilder<Department> builder)
-    {
-        builder.ToTable("Кафедры");
+    protected override string TableName => "Кафедры";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<Department> builder)
+    {
         builder.Property(e => e.Name).HasColumnName("Название").HasMaxLength(200);
         builder.Property(e => e.FacultyId).HasColumnName("КодФакультета");
 
-        builder.HasIndex(e => e.Name).IsUnique();
+        builder.HasIndex(e => e.Name).IsUnique().HasFilter(NotDeleted);
 
         builder.HasOne(e => e.Faculty).WithMany(e => e.Departments)
             .HasForeignKey(e => e.FacultyId);

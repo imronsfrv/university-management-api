@@ -1,14 +1,14 @@
 using university_schedule_api.Attributes;
 using university_schedule_api.Entities.Access;
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Dictionaries;
 using university_schedule_api.Entities.Grading;
 using university_schedule_api.Entities.Schedule;
 
 namespace university_schedule_api.Entities.Students;
 
-public class Student
+public class Student : BaseEntity
 {
-    public int Id { get; set; }
     public string LastName { get; set; } = null!;
     public string FirstName { get; set; } = null!;
     public string? MiddleName { get; set; }

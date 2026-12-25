@@ -1,10 +1,10 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Dictionaries;
 
 namespace university_schedule_api.Entities.Curricula;
 
-public class CurriculumItem
+public class CurriculumItem : BaseEntity
 {
-    public int Id { get; set; }
     public int CurriculumId { get; set; }
     public int SubjectId { get; set; }
     public byte Semester { get; set; }

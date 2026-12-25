@@ -1,8 +1,9 @@
+using university_schedule_api.Entities.Common;
+
 namespace university_schedule_api.Entities.Curricula;
 
-public class Subject
+public class Subject : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
 
     public ICollection<TeachingAssignment> TeachingAssignments { get; } = [];

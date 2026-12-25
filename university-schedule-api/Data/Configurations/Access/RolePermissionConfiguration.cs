@@ -9,6 +9,7 @@ public class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermissi
     public void Configure(EntityTypeBuilder<RolePermission> builder)
     {
         builder.ToTable("РолиРазрешения");
+        builder.HasQueryFilter(e => !e.Role.IsDeleted && !e.Permission.IsDeleted);
         builder.HasKey(e => new { e.RoleId, e.PermissionId });
 
         builder.Property(e => e.RoleId).HasColumnName("КодРоли");

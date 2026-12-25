@@ -1,18 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Dictionaries;
 
 namespace university_schedule_api.Data.Configurations.Dictionaries;
 
-public class EducationTypeConfiguration : IEntityTypeConfiguration<EducationType>
+public class EducationTypeConfiguration : BaseEntityConfiguration<EducationType>
 {
-    public void Configure(EntityTypeBuilder<EducationType> builder)
-    {
-        builder.ToTable("ВидыОбразования");
+    protected override string TableName => "ВидыОбразования";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<EducationType> builder)
+    {
         builder.Property(e => e.Name).HasColumnName("Название").HasMaxLength(50);
 
-        builder.HasIndex(e => e.Name).IsUnique();
+        builder.HasIndex(e => e.Name).IsUnique().HasFilter(NotDeleted);
     }
 }

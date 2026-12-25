@@ -1,8 +1,9 @@
+using university_schedule_api.Entities.Common;
+
 namespace university_schedule_api.Entities.Students;
 
-public class StudentStatus
+public class StudentStatus : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
 
     public ICollection<Student> Students { get; } = [];

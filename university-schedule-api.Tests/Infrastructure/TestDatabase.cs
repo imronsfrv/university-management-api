@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using university_schedule_api.Data;
 using university_schedule_api.Data.Audit;
+using university_schedule_api.Data.Lifecycle;
+using university_schedule_api.Extensions;
 using university_schedule_api.Services.CurrentUser;
 
 namespace university_schedule_api.Tests.Infrastructure;
@@ -62,10 +64,9 @@ public partial class TestDatabase : IAsyncLifetime
     public AppDbContext CreateContext(ICurrentUser? currentUser = null)
     {
         var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(_connectionString);
-        if (currentUser is not null)
-        {
-            options.AddInterceptors(new AuditInterceptor(currentUser));
-        }
+        options.AddAppInterceptors(
+            new EntityLifecycleInterceptor(TimeProvider.System),
+            currentUser is null ? null : new AuditInterceptor(currentUser));
 
         return new AppDbContext(options.Options);
     }

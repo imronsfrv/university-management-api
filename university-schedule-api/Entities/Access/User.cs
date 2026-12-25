@@ -1,12 +1,12 @@
 using university_schedule_api.Attributes;
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Students;
 using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Entities.Access;
 
-public class User
+public class User : BaseEntity
 {
-    public int Id { get; set; }
     public string Login { get; set; } = null!;
     [AuditMasked]
     public string PasswordHash { get; set; } = null!;
@@ -16,7 +16,6 @@ public class User
     public bool IsActive { get; set; } = true;
     public int FailedLoginCount { get; set; }
     public DateTime? LockedUntil { get; set; }
-    public DateTime CreatedAt { get; set; }
 
     public Teacher? Teacher { get; set; }
     public Student? Student { get; set; }

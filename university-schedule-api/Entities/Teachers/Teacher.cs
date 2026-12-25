@@ -1,4 +1,5 @@
 using university_schedule_api.Entities.Access;
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Curricula;
 using university_schedule_api.Entities.Dictionaries;
 using university_schedule_api.Entities.Grading;
@@ -7,9 +8,8 @@ using university_schedule_api.Entities.Structure;
 
 namespace university_schedule_api.Entities.Teachers;
 
-public class Teacher
+public class Teacher : BaseEntity
 {
-    public int Id { get; set; }
     public string LastName { get; set; } = null!;
     public string FirstName { get; set; } = null!;
     public string? MiddleName { get; set; }

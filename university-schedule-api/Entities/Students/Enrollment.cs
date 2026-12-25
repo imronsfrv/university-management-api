@@ -1,10 +1,10 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Structure;
 
 namespace university_schedule_api.Entities.Students;
 
-public class Enrollment
+public class Enrollment : BaseEntity
 {
-    public int Id { get; set; }
     public int StudentId { get; set; }
     public int GroupId { get; set; }
     public DateOnly EnrolledOn { get; set; }

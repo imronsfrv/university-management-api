@@ -61,10 +61,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-        // The database has no cascade deletes, and EF must not cascade on its own either.
+        // Removing a record only marks it, so EF must leave the records that point to it alone.
         foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
         {
-            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+            foreignKey.DeleteBehavior = DeleteBehavior.ClientNoAction;
         }
     }
 }

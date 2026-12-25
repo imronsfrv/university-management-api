@@ -1,22 +1,22 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Schedule;
 
 namespace university_schedule_api.Data.Configurations.Schedule;
 
-public class AttendanceConfiguration : IEntityTypeConfiguration<Attendance>
+public class AttendanceConfiguration : BaseEntityConfiguration<Attendance>
 {
-    public void Configure(EntityTypeBuilder<Attendance> builder)
-    {
-        builder.ToTable("Посещаемость");
+    protected override string TableName => "Посещаемость";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<Attendance> builder)
+    {
         builder.Property(e => e.LessonId).HasColumnName("КодЗанятия");
         builder.Property(e => e.StudentId).HasColumnName("КодСтудента");
         builder.Property(e => e.Status).HasColumnName("Статус").HasMaxLength(10).HasConversion<string>();
         builder.Property(e => e.Reason).HasColumnName("Причина").HasMaxLength(250);
 
-        builder.HasIndex(e => new { e.LessonId, e.StudentId }).IsUnique();
+        builder.HasIndex(e => new { e.LessonId, e.StudentId }).IsUnique().HasFilter(NotDeleted);
 
         builder.HasOne(e => e.Lesson).WithMany(e => e.Attendances)
             .HasForeignKey(e => e.LessonId);

@@ -1,16 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Curricula;
 
 namespace university_schedule_api.Data.Configurations.Curricula;
 
-public class CurriculumItemConfiguration : IEntityTypeConfiguration<CurriculumItem>
+public class CurriculumItemConfiguration : BaseEntityConfiguration<CurriculumItem>
 {
-    public void Configure(EntityTypeBuilder<CurriculumItem> builder)
-    {
-        builder.ToTable("ПредметыПланов");
+    protected override string TableName => "ПредметыПланов";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<CurriculumItem> builder)
+    {
         builder.Property(e => e.CurriculumId).HasColumnName("КодУчебногоПлана");
         builder.Property(e => e.SubjectId).HasColumnName("КодПредмета");
         builder.Property(e => e.Semester).HasColumnName("Семестр");
@@ -26,7 +26,7 @@ public class CurriculumItemConfiguration : IEntityTypeConfiguration<CurriculumIt
         builder.Property(e => e.OtherHours).HasColumnName("ДругиеРаботы");
         builder.Property(e => e.HasCoursework).HasColumnName("Курсовые");
 
-        builder.HasIndex(e => new { e.CurriculumId, e.SubjectId, e.Semester }).IsUnique();
+        builder.HasIndex(e => new { e.CurriculumId, e.SubjectId, e.Semester }).IsUnique().HasFilter(NotDeleted);
 
         builder.HasOne(e => e.Subject).WithMany(e => e.CurriculumItems)
             .HasForeignKey(e => e.SubjectId);

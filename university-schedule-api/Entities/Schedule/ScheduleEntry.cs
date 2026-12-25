@@ -1,3 +1,4 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Curricula;
 using university_schedule_api.Entities.Dictionaries;
 using university_schedule_api.Entities.Structure;
@@ -5,9 +6,8 @@ using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Entities.Schedule;
 
-public class ScheduleEntry
+public class ScheduleEntry : BaseEntity
 {
-    public int Id { get; set; }
     public byte Week { get; set; }
     public DateOnly Date { get; set; }
     public byte PairNumber { get; set; }

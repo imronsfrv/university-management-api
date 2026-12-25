@@ -1,16 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Schedule;
 
 namespace university_schedule_api.Data.Configurations.Schedule;
 
-public class ScheduleEntryConfiguration : IEntityTypeConfiguration<ScheduleEntry>
+public class ScheduleEntryConfiguration : BaseEntityConfiguration<ScheduleEntry>
 {
-    public void Configure(EntityTypeBuilder<ScheduleEntry> builder)
-    {
-        builder.ToTable("РасписаниеЗанятий");
+    protected override string TableName => "РасписаниеЗанятий";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<ScheduleEntry> builder)
+    {
         builder.Property(e => e.Week).HasColumnName("Неделя");
         builder.Property(e => e.Date).HasColumnName("Дата");
         builder.Property(e => e.PairNumber).HasColumnName("Пара");
@@ -21,7 +21,7 @@ public class ScheduleEntryConfiguration : IEntityTypeConfiguration<ScheduleEntry
         builder.Property(e => e.LessonTypeId).HasColumnName("КодВидаЗанятия");
         builder.Property(e => e.Subgroup).HasColumnName("Подгруппа");
 
-        builder.HasIndex(e => new { e.GroupId, e.Date, e.PairNumber, e.Subgroup }).IsUnique();
+        builder.HasIndex(e => new { e.GroupId, e.Date, e.PairNumber, e.Subgroup }).IsUnique().HasFilter(NotDeleted);
 
         builder.HasOne(e => e.Classroom).WithMany(e => e.ScheduleEntries)
             .HasForeignKey(e => e.ClassroomId);

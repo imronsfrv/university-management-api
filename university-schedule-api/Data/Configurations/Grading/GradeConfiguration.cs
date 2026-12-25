@@ -1,16 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Grading;
 
 namespace university_schedule_api.Data.Configurations.Grading;
 
-public class GradeConfiguration : IEntityTypeConfiguration<Grade>
+public class GradeConfiguration : BaseEntityConfiguration<Grade>
 {
-    public void Configure(EntityTypeBuilder<Grade> builder)
-    {
-        builder.ToTable("Оценки");
+    protected override string TableName => "Оценки";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<Grade> builder)
+    {
         builder.Property(e => e.AssessmentId).HasColumnName("КодМероприятия");
         builder.Property(e => e.StudentId).HasColumnName("КодСтудента");
         builder.Property(e => e.Attempt).HasColumnName("Попытка").HasDefaultValue((byte)1);
@@ -20,7 +20,7 @@ public class GradeConfiguration : IEntityTypeConfiguration<Grade>
         builder.Property(e => e.TeacherId).HasColumnName("КодПреподавателя");
         builder.Property(e => e.GradedOn).HasColumnName("ДатаВыставления");
 
-        builder.HasIndex(e => new { e.AssessmentId, e.StudentId, e.Attempt }).IsUnique();
+        builder.HasIndex(e => new { e.AssessmentId, e.StudentId, e.Attempt }).IsUnique().HasFilter(NotDeleted);
 
         builder.HasOne(e => e.Assessment).WithMany(e => e.Grades)
             .HasForeignKey(e => e.AssessmentId);

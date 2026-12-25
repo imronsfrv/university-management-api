@@ -1,16 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Data.Configurations.Teachers;
 
-public class TeacherConfiguration : IEntityTypeConfiguration<Teacher>
+public class TeacherConfiguration : BaseEntityConfiguration<Teacher>
 {
-    public void Configure(EntityTypeBuilder<Teacher> builder)
-    {
-        builder.ToTable("Преподаватели");
+    protected override string TableName => "Преподаватели";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<Teacher> builder)
+    {
         builder.Property(e => e.LastName).HasColumnName("Фамилия").HasMaxLength(100);
         builder.Property(e => e.FirstName).HasColumnName("Имя").HasMaxLength(100);
         builder.Property(e => e.MiddleName).HasColumnName("Отчество").HasMaxLength(100);

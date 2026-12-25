@@ -9,6 +9,7 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
     public void Configure(EntityTypeBuilder<RefreshToken> builder)
     {
         builder.ToTable("ТокеныОбновления");
+        builder.HasQueryFilter(e => !e.User.IsDeleted);
 
         builder.Property(e => e.Id).HasColumnName("Код");
         builder.Property(e => e.UserId).HasColumnName("КодПользователя");

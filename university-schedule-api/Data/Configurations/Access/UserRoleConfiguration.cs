@@ -1,21 +1,21 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Data.Configurations.Common;
 using university_schedule_api.Entities.Access;
 
 namespace university_schedule_api.Data.Configurations.Access;
 
-public class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
+public class UserRoleConfiguration : BaseEntityConfiguration<UserRole>
 {
-    public void Configure(EntityTypeBuilder<UserRole> builder)
-    {
-        builder.ToTable("ПользователиРоли");
+    protected override string TableName => "ПользователиРоли";
 
-        builder.Property(e => e.Id).HasColumnName("Код");
+    protected override void ConfigureEntity(EntityTypeBuilder<UserRole> builder)
+    {
         builder.Property(e => e.UserId).HasColumnName("КодПользователя");
         builder.Property(e => e.RoleId).HasColumnName("КодРоли");
         builder.Property(e => e.FacultyId).HasColumnName("КодФакультета");
 
-        builder.HasIndex(e => new { e.UserId, e.RoleId, e.FacultyId }).IsUnique();
+        builder.HasIndex(e => new { e.UserId, e.RoleId, e.FacultyId }).IsUnique().HasFilter(NotDeleted);
 
         builder.HasOne(e => e.User).WithMany(e => e.UserRoles)
             .HasForeignKey(e => e.UserId);

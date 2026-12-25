@@ -14,38 +14,12 @@ public class AuditInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
 {
     private readonly Dictionary<DbContext, PendingAudit> _pending = [];
 
-    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
-    {
-        if (Capture(eventData.Context) is { } pending && eventData.Context!.Database.CurrentTransaction is null)
-        {
-            pending.Transaction = eventData.Context.Database.BeginTransaction();
-        }
-
-        return result;
-    }
-
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
     {
         if (Capture(eventData.Context) is { } pending && eventData.Context!.Database.CurrentTransaction is null)
         {
             pending.Transaction = await eventData.Context.Database.BeginTransactionAsync(cancellationToken);
-        }
-
-        return result;
-    }
-
-    public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
-    {
-        if (eventData.Context is { } context && _pending.Remove(context, out var pending))
-        {
-            using var transaction = pending.Transaction;
-            if (AddLog(context, pending))
-            {
-                context.SaveChanges();
-            }
-
-            transaction?.Commit();
         }
 
         return result;
@@ -72,16 +46,12 @@ public class AuditInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
         return result;
     }
 
-    public override void SaveChangesFailed(DbContextErrorEventData eventData) => Discard(eventData.Context);
-
     public override Task SaveChangesFailedAsync(
         DbContextErrorEventData eventData, CancellationToken cancellationToken = default)
     {
         Discard(eventData.Context);
         return Task.CompletedTask;
     }
-
-    public override void SaveChangesCanceled(DbContextEventData eventData) => Discard(eventData.Context);
 
     public override Task SaveChangesCanceledAsync(
         DbContextEventData eventData, CancellationToken cancellationToken = default)

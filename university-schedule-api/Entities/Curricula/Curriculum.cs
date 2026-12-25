@@ -1,10 +1,10 @@
+using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Structure;
 
 namespace university_schedule_api.Entities.Curricula;
 
-public class Curriculum
+public class Curriculum : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public int SpecialtyId { get; set; }
     public short AdmissionYear { get; set; }

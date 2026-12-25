@@ -1,8 +1,9 @@
+using university_schedule_api.Entities.Common;
+
 namespace university_schedule_api.Entities.Access;
 
-public class Role
+public class Role : BaseEntity
 {
-    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string Title { get; set; } = null!;
     public bool RequiresFaculty { get; set; }
