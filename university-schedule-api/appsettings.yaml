@@ -26,6 +26,10 @@ Auth:
   MaxFailedLogins: 5
   LockoutMinutes: 15
 
+# Where the days of the audit log filters begin, such as Asia/Dushanbe.
+Audit:
+  TimeZone: UTC
+
 Cors:
   AllowedOrigins: []
 
