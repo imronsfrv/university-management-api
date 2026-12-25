@@ -1,0 +1,43 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using university_schedule_api.Data;
+using university_schedule_api.DTOs.Common;
+using university_schedule_api.Entities.Common;
+using university_schedule_api.Exceptions;
+using university_schedule_api.Extensions;
+
+namespace university_schedule_api.Services.Common;
+
+/// <summary>List with pagination and reading by id. A service only says how to show, filter and sort.</summary>
+public abstract class ReadService<TEntity, TDto, TQuery>(AppDbContext db) : IReadService<TDto, TQuery>
+    where TEntity : BaseEntity
+    where TDto : class
+    where TQuery : PageRequest
+{
+    protected AppDbContext Db { get; } = db;
+
+    /// <summary>Entity to DTO; the database reads only the columns used here.</summary>
+    protected abstract Expression<Func<TEntity, TDto>> Projection { get; }
+
+    protected virtual SortMap<TEntity> Sorting { get; } = new();
+
+    /// <summary>
+    /// The records the current user may work with at all. Everything goes through it,
+    /// so a record outside of it looks as if it does not exist.
+    /// </summary>
+    protected virtual IQueryable<TEntity> Scope(IQueryable<TEntity> query) => query;
+
+    /// <summary>Search and filters of the list.</summary>
+    protected virtual IQueryable<TEntity> Filter(IQueryable<TEntity> query, TQuery request) => query;
+
+    public Task<PagedResult<TDto>> GetPageAsync(TQuery request, CancellationToken cancellationToken) =>
+        Sorting.Apply(Filter(Scope(Db.Set<TEntity>().AsNoTracking()), request), request)
+            .ToPagedResultAsync(request, Projection, cancellationToken);
+
+    public async Task<TDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
+        await Scope(Db.Set<TEntity>().AsNoTracking())
+            .Where(e => e.Id == id)
+            .Select(Projection)
+            .FirstOrDefaultAsync(cancellationToken)
+        ?? throw AppException.NotFound();
+}
