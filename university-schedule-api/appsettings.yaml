@@ -1,0 +1,21 @@
+# Personal overrides go to appsettings.Local.yaml (ignored by Git), secrets to dotnet user-secrets.
+Serilog:
+  MinimumLevel:
+    Default: Information
+    Override:
+      Microsoft.AspNetCore: Warning
+      Microsoft.EntityFrameworkCore.Database.Command: Warning
+  WriteTo:
+    - Name: Console
+    - Name: File
+      Args:
+        path: logs/api-.log
+        rollingInterval: Day
+        retainedFileCountLimit: 14
+  Enrich:
+    - FromLogContext
+
+Cors:
+  AllowedOrigins: []
+
+AllowedHosts: "*"

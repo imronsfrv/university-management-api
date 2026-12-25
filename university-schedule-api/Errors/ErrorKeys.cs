@@ -1,0 +1,40 @@
+namespace university_schedule_api.Errors;
+
+/// <summary>Keys of Resources/errors.yaml, so that a typo does not compile.</summary>
+public static class ErrorKeys
+{
+    public const string BadRequest = "bad_request";
+    public const string NotAuth = "not_auth";
+    public const string Forbidden = "forbidden";
+    public const string NotFound = "not_found";
+    public const string MethodNotAllowed = "method_not_allowed";
+    public const string Conflict = "conflict";
+    public const string UnsupportedMediaType = "unsupported_media_type";
+    public const string ServerError = "server_error";
+    public const string UnknownError = "unknown_error";
+
+    public const string ValidationFailed = "validation_failed";
+    public const string InvalidValue = "invalid_value";
+    public const string InvalidPage = "invalid_page";
+    public const string InvalidPageSize = "invalid_page_size";
+    public const string InvalidSort = "invalid_sort";
+
+    public const string Concurrency = "concurrency";
+    public const string AlreadyExists = "already_exists";
+    public const string RelationViolation = "relation_violation";
+    public const string RecordInUse = "record_in_use";
+    public const string RelatedNotFound = "related_not_found";
+
+    public static string ForStatus(int? status) => status switch
+    {
+        400 => BadRequest,
+        401 => NotAuth,
+        403 => Forbidden,
+        404 => NotFound,
+        405 => MethodNotAllowed,
+        409 => Conflict,
+        415 => UnsupportedMediaType,
+        >= 500 => ServerError,
+        _ => UnknownError
+    };
+}

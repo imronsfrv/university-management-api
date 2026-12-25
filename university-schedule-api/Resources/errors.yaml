@@ -1,0 +1,26 @@
+# Messages shown to the user. The keys are listed in Errors/ErrorKeys.cs.
+
+# by HTTP status
+bad_request: Некорректный запрос
+not_auth: Требуется вход в систему
+forbidden: Недостаточно прав
+not_found: Не найдено
+method_not_allowed: Метод не поддерживается
+conflict: Конфликт данных
+unsupported_media_type: Неподдерживаемый формат данных
+server_error: Внутренняя ошибка сервера
+unknown_error: Ошибка
+
+# input
+validation_failed: Проверьте правильность заполнения полей
+invalid_value: Недопустимое значение
+invalid_page: Номер страницы должен быть не меньше 1
+invalid_page_size: Размер страницы должен быть от 1 до 100
+invalid_sort: По этому полю сортировать нельзя
+
+# data
+concurrency: Запись уже изменена или удалена. Обновите страницу.
+already_exists: Такая запись уже существует
+relation_violation: "Операция невозможна: нарушаются связи или ограничения данных"
+record_in_use: "Нельзя удалить: запись используется в других данных"
+related_not_found: Связанная запись не найдена или удалена
