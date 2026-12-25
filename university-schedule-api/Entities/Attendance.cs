@@ -1,0 +1,13 @@
+namespace university_schedule_api.Entities;
+
+public class Attendance
+{
+    public int Id { get; set; }
+    public int LessonId { get; set; }
+    public int StudentId { get; set; }
+    public AttendanceStatus Status { get; set; }
+    public string? Reason { get; set; }
+
+    public Lesson Lesson { get; set; } = null!;
+    public Student Student { get; set; } = null!;
+}

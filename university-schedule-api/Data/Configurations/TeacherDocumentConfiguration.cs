@@ -1,0 +1,29 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using university_schedule_api.Entities;
+
+namespace university_schedule_api.Data.Configurations;
+
+public class TeacherDocumentConfiguration : IEntityTypeConfiguration<TeacherDocument>
+{
+    public void Configure(EntityTypeBuilder<TeacherDocument> builder)
+    {
+        builder.ToTable("ДокументыПреподавателей");
+
+        builder.Property(e => e.Id).HasColumnName("Код");
+        builder.Property(e => e.TeacherId).HasColumnName("КодПреподавателя");
+        builder.Property(e => e.DocumentType).HasColumnName("ВидДокумента").HasMaxLength(100);
+        builder.Property(e => e.Series).HasColumnName("Серия").HasMaxLength(50);
+        builder.Property(e => e.Number).HasColumnName("Номер").HasMaxLength(50);
+        builder.Property(e => e.IssuedOn).HasColumnName("ДатаВыдачи");
+        builder.Property(e => e.IssuedBy).HasColumnName("МестоВыдачи").HasMaxLength(250);
+        builder.Property(e => e.EducationTypeId).HasColumnName("КодВидаОбразования");
+        builder.Property(e => e.Institution).HasColumnName("УчебноеЗаведение").HasMaxLength(250);
+
+        builder.HasOne(e => e.EducationType).WithMany(e => e.TeacherDocuments)
+            .HasForeignKey(e => e.EducationTypeId);
+
+        builder.HasOne(e => e.Teacher).WithMany(e => e.TeacherDocuments)
+            .HasForeignKey(e => e.TeacherId);
+    }
+}

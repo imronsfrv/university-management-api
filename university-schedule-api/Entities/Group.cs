@@ -1,0 +1,15 @@
+namespace university_schedule_api.Entities;
+
+public class Group
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = null!;
+    public int SpecialtyId { get; set; }
+    public byte Course { get; set; }
+    public short? AdmissionYear { get; set; }
+
+    public Specialty Specialty { get; set; } = null!;
+    public ICollection<TeachingAssignment> TeachingAssignments { get; } = [];
+    public ICollection<ScheduleEntry> ScheduleEntries { get; } = [];
+    public ICollection<Enrollment> Enrollments { get; } = [];
+}
