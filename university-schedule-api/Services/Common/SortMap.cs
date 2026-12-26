@@ -12,7 +12,16 @@ public class SortMap<TEntity> where TEntity : class, IEntity
     private readonly Dictionary<string, Func<IQueryable<TEntity>, bool, IOrderedQueryable<TEntity>>> _fields =
         new(StringComparer.OrdinalIgnoreCase);
 
-    public SortMap() => Add("id", e => e.Id);
+    private readonly string _defaultSort;
+    private readonly bool _defaultDescending;
+
+    /// <summary>The default applies when the request does not name a field.</summary>
+    public SortMap(string defaultSort = "id", bool defaultDescending = false)
+    {
+        _defaultSort = defaultSort;
+        _defaultDescending = defaultDescending;
+        Add("id", e => e.Id);
+    }
 
     public SortMap<TEntity> Add<TKey>(string name, Expression<Func<TEntity, TKey>> field)
     {
@@ -22,13 +31,17 @@ public class SortMap<TEntity> where TEntity : class, IEntity
 
     public IOrderedQueryable<TEntity> Apply(IQueryable<TEntity> query, PageRequest request)
     {
-        var name = string.IsNullOrWhiteSpace(request.SortBy) ? "id" : request.SortBy;
+        var byDefault = string.IsNullOrWhiteSpace(request.SortBy);
+        var name = byDefault ? _defaultSort : request.SortBy!;
         if (!_fields.TryGetValue(name, out var order))
         {
             throw AppException.BadRequest(ErrorKeys.InvalidSort);
         }
 
+        var descending = request.Descending || byDefault && _defaultDescending;
+        var ordered = order(query, descending);
+
         // The id breaks ties, so that pages stay stable.
-        return order(query, request.Descending).ThenBy(e => e.Id);
+        return descending ? ordered.ThenByDescending(e => e.Id) : ordered.ThenBy(e => e.Id);
     }
 }

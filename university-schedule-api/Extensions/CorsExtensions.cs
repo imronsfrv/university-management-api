@@ -9,7 +9,9 @@ public static class CorsExtensions
         services.AddCors(options => options.AddDefaultPolicy(policy => policy
             .WithOrigins(origins)
             .AllowAnyHeader()
-            .AllowAnyMethod()));
+            .AllowAnyMethod()
+            // The name of a downloaded file.
+            .WithExposedHeaders("Content-Disposition")));
         return services;
     }
 }
