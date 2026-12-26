@@ -40,21 +40,31 @@ public class ApiDocumentTests(TestDatabase database) : ApiTest(database)
     [Fact]
     public void Every_text_belongs_to_an_endpoint_and_is_in_all_languages()
     {
-        var actions = Api.Services.GetRequiredService<IActionDescriptorCollectionProvider>().ActionDescriptors.Items
+        var actions = Actions();
+
+        foreach (var (action, text) in Texts())
+        {
+            Assert.Contains(action, actions);
+            Assert.Equal(DocumentLanguages.All.Order(), text.GetChildren().Select(l => l.Key).Order());
+        }
+    }
+
+    [Fact]
+    public void Every_endpoint_has_a_text() => Assert.Empty(Actions().Except(Texts().Select(t => t.Action)));
+
+    private HashSet<string> Actions() =>
+        Api.Services.GetRequiredService<IActionDescriptorCollectionProvider>().ActionDescriptors.Items
             .OfType<ControllerActionDescriptor>()
             .Select(a => $"{a.ControllerName}.{a.ActionName}")
             .ToHashSet();
-        var texts = new ConfigurationBuilder()
+
+    private static IEnumerable<(string Action, IConfigurationSection Text)> Texts() =>
+        new ConfigurationBuilder()
             .AddYamlFile(Path.Combine(AppContext.BaseDirectory, "Resources", "endpoints.yaml"))
             .Build()
-            .GetSection("endpoints");
-
-        foreach (var action in texts.GetChildren().SelectMany(c => c.GetChildren().Select(a => (Controller: c.Key, Action: a))))
-        {
-            Assert.Contains($"{action.Controller}.{action.Action.Key}", actions);
-            Assert.Equal(DocumentLanguages.All.Order(), action.Action.GetChildren().Select(l => l.Key).Order());
-        }
-    }
+            .GetSection("endpoints")
+            .GetChildren()
+            .SelectMany(c => c.GetChildren().Select(a => ($"{c.Key}.{a.Key}", a)));
 
     private async Task<JsonElement> DocumentAsync(string name) =>
         JsonDocument.Parse(await Api.Client.GetStringAsync($"/openapi/{name}.json")).RootElement;

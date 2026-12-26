@@ -778,3 +778,67 @@ endpoints:
     GetPage:
       en: List what students have not passed of their curriculum; a student sees only their own
       ru: Что студенты не сдали из учебного плана; студент видит только свои долги
+
+  # reports
+  Reports:
+    Get:
+      en: List the reports the user may open
+      ru: Отчёты, которые пользователь может открыть
+  GradeReports:
+    GroupResults:
+      en: Compare the results of groups in one semester
+      ru: Успеваемость групп за один семестр
+    ExportGroupResults:
+      en: Download the results of groups as Excel, CSV or PDF
+      ru: Скачать успеваемость групп в Excel, CSV или PDF
+    GroupGrades:
+      en: Get the table of a group, students by subjects of a semester
+      ru: Сводная ведомость группы, студенты по предметам семестра
+    ExportGroupGrades:
+      en: Download the table of a group as Excel, CSV or PDF
+      ru: Скачать сводную ведомость группы в Excel, CSV или PDF
+  AttendanceReports:
+    Students:
+      en: Get the attendance of the students of a group for a period
+      ru: Посещаемость студентов группы за период
+    ExportStudents:
+      en: Download the attendance of the students of a group as Excel, CSV or PDF
+      ru: Скачать посещаемость студентов группы в Excel, CSV или PDF
+    Groups:
+      en: Get the attendance of groups for a period
+      ru: Посещаемость групп за период
+    ExportGroups:
+      en: Download the attendance of groups as Excel, CSV or PDF
+      ru: Скачать посещаемость групп в Excel, CSV или PDF
+  UniversityReports:
+    TeachingLoad:
+      en: Compare the planned hours of teachers with those given
+      ru: Часы преподавателей по плану и проведённые
+    ExportTeachingLoad:
+      en: Download the teaching load as Excel, CSV or PDF
+      ru: Скачать нагрузку преподавателей в Excel, CSV или PDF
+    Contingent:
+      en: Count today's students by faculty and course; not for teachers
+      ru: Сколько студентов сегодня по факультетам и курсам; не для преподавателей
+    ExportContingent:
+      en: Download the number of students as Excel, CSV or PDF; not for teachers
+      ru: Скачать контингент студентов в Excel, CSV или PDF; не для преподавателей
+    ClassroomLoad:
+      en: Get the share of time classrooms are in use; not for teachers
+      ru: Какую часть времени заняты аудитории; не для преподавателей
+    ExportClassroomLoad:
+      en: Download the classroom load as Excel, CSV or PDF; not for teachers
+      ru: Скачать загрузку аудиторий в Excel, CSV или PDF; не для преподавателей
+  StudentReports:
+    RecordBook:
+      en: Get the record book of a student; a student opens only their own
+      ru: Зачётная книжка студента; студент открывает только свою
+    ExportRecordBook:
+      en: Download the record book of a student as Excel, CSV or PDF
+      ru: Скачать зачётную книжку студента в Excel, CSV или PDF
+    GradeCard:
+      en: Get all attempts, averages and debts of a student; a student opens only their own
+      ru: Все попытки, средние баллы и долги студента; студент открывает только свои
+    ExportGradeCard:
+      en: Download the grade card of a student as Excel, CSV or PDF
+      ru: Скачать карточку успеваемости студента в Excel, CSV или PDF
