@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using university_schedule_api.Data;
 using university_schedule_api.DTOs.Common;
 using university_schedule_api.Exceptions;
+using university_schedule_api.Services.Common;
 
 namespace university_schedule_api.Services.Students;
 
@@ -16,7 +17,7 @@ public class StudentPhotoService(AppDbContext db, StudentScope scope)
             ?? throw AppException.NotFound();
 
         // A photo put into the database by hand may be of another kind.
-        var type = StudentFileRules.PhotoType(photo) ?? "application/octet-stream";
+        var type = ScanFileRules.ImageType(photo) ?? "application/octet-stream";
         return new StoredFile(photo, type, $"student-{studentId}{(type == "image/png" ? ".png" : ".jpg")}");
     }
 
