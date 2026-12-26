@@ -11,6 +11,7 @@ public static class StudentExtensions
     {
         services.AddScoped<StudentScope>();
         services.AddScoped<StudentCalendar>();
+        services.AddScoped<ClassRoster>();
         services.AddScoped<StudentService>();
         services.AddScoped<StudentCommandService>();
         services.AddScoped<StudentMovementService>();

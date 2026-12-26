@@ -5,6 +5,7 @@ using university_schedule_api.Authorization;
 using university_schedule_api.Data;
 using university_schedule_api.DTOs.Curricula;
 using university_schedule_api.Entities.Curricula;
+using university_schedule_api.Enums;
 using university_schedule_api.Errors;
 using university_schedule_api.Exceptions;
 using university_schedule_api.Services.Access.Permissions;
@@ -135,6 +136,24 @@ public class CurriculumItemService(
         if (moved || assigned.Any(type => hours.Of(type) == 0))
         {
             throw AppException.Conflict(ErrorKeys.CurriculumItemInUse);
+        }
+
+        await EnsureStatementsStandAsync(entity, cancellationToken);
+    }
+
+    /// <summary>Statements take the control form and the coursework from the curriculum.</summary>
+    private async Task EnsureStatementsStandAsync(CurriculumItem entity, CancellationToken cancellationToken)
+    {
+        var formChanged = Db.Entry(entity).Property(i => i.ControlFormId).IsModified;
+        var courseworkRemoved = !entity.HasCoursework;
+
+        if (await Db.Assessments.AnyAsync(
+            a => a.TeachingAssignment.CurriculumItemId == entity.Id
+                && (formChanged && a.Kind == AssessmentKind.Final
+                    || courseworkRemoved && a.Kind == AssessmentKind.Coursework),
+            cancellationToken))
+        {
+            throw AppException.Conflict(ErrorKeys.CurriculumItemHasStatement);
         }
     }
 }
