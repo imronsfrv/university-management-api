@@ -36,7 +36,7 @@ public class UsersTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var created = await ResponseAssert.OkAsync<UserDto>(response);
         Assert.Equal("Teacher", Assert.Single(created.Roles).Name);
-        Assert.Equal(new UserActionsDto(true, true, true, false, true), created.Actions);
+        Assert.Equal(new UserActionsDto(true, true, true, false, true, true), created.Actions);
         await _api.LoginAsync(login);
         await ResponseAssert.ProblemAsync(
             await _client.PostAsJsonAsync("/api/v1/users", new CreateUserRequest(login, TestUsers.Password, "Дубль")),
@@ -96,7 +96,7 @@ public class UsersTests(TestDatabase database) : IAsyncLifetime
         Assert.True(found.IsDeleted);
         Assert.Empty(found.Roles);
         Assert.False(found.Actions.CanEdit);
-        Assert.True((await _client.GetFromJsonAsync<UserDto>($"/api/v1/users/{user.Id}"))!.IsDeleted);
+        Assert.True((await _client.GetFromJsonAsync<UserDto>($"/api/v1/users/{user.Id}", Json))!.IsDeleted);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.DeleteAsync($"/api/v1/users/{user.Id}")).StatusCode);
     }
 
@@ -159,8 +159,8 @@ public class UsersTests(TestDatabase database) : IAsyncLifetime
             await ResponseAssert.ProblemAsync(response, HttpStatusCode.Forbidden, "higher_rights");
         }
 
-        var seen = await client.GetFromJsonAsync<UserDto>($"/api/v1/users/{_admin.Id}");
-        Assert.Equal(new UserActionsDto(false, false, false, false, false), seen!.Actions);
+        var seen = await client.GetFromJsonAsync<UserDto>($"/api/v1/users/{_admin.Id}", Json);
+        Assert.Equal(new UserActionsDto(false, false, false, false, false, false), seen!.Actions);
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/api/v1/users/{ordinary.Id}")).StatusCode);
     }
 
@@ -173,6 +173,79 @@ public class UsersTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/users")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/roles")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync($"/api/v1/users/{_admin.Id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_personal_right_adds_to_the_roles_and_can_be_taken_back()
+    {
+        var user = await TestUsers.CreateAsync(database, "AcademicOffice");
+        var theirs = await _api.LoginAsync(user.Login);
+        var audit = await PermissionIdAsync("audit.read");
+        Assert.Equal(HttpStatusCode.Forbidden, (await theirs.GetAsync("/api/v1/Audit")).StatusCode);
+
+        var given = await ResponseAssert.OkAsync<UserDto>(
+            await SetPermissionsAsync(_client, user.Id, new PermissionAssignment(audit, PermissionScope.All)), Json);
+        var allowed = await theirs.GetAsync("/api/v1/Audit");
+        var me = await ResponseAssert.OkAsync<CurrentUserResponse>(await theirs.GetAsync("/api/v1/auth/me"));
+        var taken = await ResponseAssert.OkAsync<UserDto>(await SetPermissionsAsync(_client, user.Id), Json);
+
+        Assert.Equal("audit.read", Assert.Single(given.PersonalPermissions).Name);
+        Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+        Assert.Contains(me.Menu, m => m.Key == "audit");
+        Assert.Empty(taken.PersonalPermissions);
+        Assert.Equal(HttpStatusCode.Forbidden, (await theirs.GetAsync("/api/v1/Audit")).StatusCode);
+
+        await using var context = database.CreateContext();
+        Assert.True(await context.AuditLogEntries.AnyAsync(
+            e => e.EntityName == "UserPermission" && e.TargetUserId == user.Id));
+    }
+
+    [Fact]
+    public async Task A_personal_right_is_checked_before_it_is_given()
+    {
+        var user = await TestUsers.CreateAsync(database);
+        var audit = await PermissionIdAsync("audit.read");
+        var students = await PermissionIdAsync("students.read");
+
+        HttpResponseMessage[] invalid =
+        [
+            await SetPermissionsAsync(_client, user.Id, new PermissionAssignment(audit, PermissionScope.Own)),
+            await SetPermissionsAsync(_client, user.Id, new PermissionAssignment(students, PermissionScope.Faculty)),
+            await SetPermissionsAsync(_client, user.Id, new PermissionAssignment(students, PermissionScope.All, 1)),
+            await SetPermissionsAsync(_client, user.Id, new PermissionAssignment(students, (PermissionScope)7))
+        ];
+        var self = await SetPermissionsAsync(_client, _admin.Id);
+        var manager = await TestUsers.CreateAsync(database, await CreateManagerRoleAsync());
+        var above = await SetPermissionsAsync(
+            await _api.LoginAsync(manager.Login), user.Id, new PermissionAssignment(audit, PermissionScope.All));
+
+        foreach (var response in invalid)
+        {
+            await ResponseAssert.ProblemAsync(response, HttpStatusCode.BadRequest, "validation_failed");
+        }
+
+        await ResponseAssert.ProblemAsync(self, HttpStatusCode.Forbidden, "own_account");
+        await ResponseAssert.ProblemAsync(above, HttpStatusCode.Forbidden, "higher_rights");
+    }
+
+    [Fact]
+    public async Task A_user_with_personal_rights_can_be_deleted()
+    {
+        var user = await TestUsers.CreateAsync(database);
+        await SetPermissionsAsync(
+            _client, user.Id, new PermissionAssignment(await PermissionIdAsync("audit.read"), PermissionScope.All));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.DeleteAsync($"/api/v1/users/{user.Id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Permissions_are_listed_with_the_scopes_they_allow()
+    {
+        var page = await _client.GetFromJsonAsync<PagedResult<PermissionDto>>(
+            "/api/v1/permissions?pageSize=100", Json);
+
+        Assert.Equal([PermissionScope.All], page!.Items.Single(p => p.Name == "audit.read").AllowedScopes);
+        Assert.Equal(3, page.Items.Single(p => p.Name == "students.read").AllowedScopes.Count);
     }
 
     [Fact]
@@ -197,8 +270,18 @@ public class UsersTests(TestDatabase database) : IAsyncLifetime
     private static Task<HttpResponseMessage> SetRolesAsync(HttpClient client, int userId, params RoleAssignment[] roles) =>
         client.PutAsJsonAsync($"/api/v1/users/{userId}/roles", new SetRolesRequest(roles));
 
+    private static Task<HttpResponseMessage> SetPermissionsAsync(
+        HttpClient client, int userId, params PermissionAssignment[] permissions) =>
+        client.PutAsJsonAsync($"/api/v1/users/{userId}/permissions", new SetPermissionsRequest(permissions));
+
     private async Task<PagedResult<UserDto>> ListAsync(string query) =>
-        (await _client.GetFromJsonAsync<PagedResult<UserDto>>($"/api/v1/users?{query}"))!;
+        (await _client.GetFromJsonAsync<PagedResult<UserDto>>($"/api/v1/users?{query}", Json))!;
+
+    private async Task<int> PermissionIdAsync(string name)
+    {
+        await using var context = database.CreateContext();
+        return await context.Permissions.Where(p => p.Name == name).Select(p => p.Id).SingleAsync();
+    }
 
     private async Task<int> RoleIdAsync(string name)
     {

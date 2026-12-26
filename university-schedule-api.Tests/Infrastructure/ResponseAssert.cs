@@ -13,10 +13,10 @@ public static class ResponseAssert
         Assert.Equal(code, body.GetProperty("code").GetString());
     }
 
-    public static async Task<T> OkAsync<T>(HttpResponseMessage response)
+    public static async Task<T> OkAsync<T>(HttpResponseMessage response, JsonSerializerOptions? options = null)
     {
         Assert.True(response.IsSuccessStatusCode,
             $"{(int)response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
-        return (await response.Content.ReadFromJsonAsync<T>())!;
+        return (await response.Content.ReadFromJsonAsync<T>(options))!;
     }
 }

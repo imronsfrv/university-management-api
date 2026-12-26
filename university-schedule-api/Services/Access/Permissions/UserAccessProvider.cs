@@ -37,7 +37,14 @@ public class UserAccessProvider(AppDbContext db) : IUserAccessProvider
                 r.UserId, p.Permission.Name, p.Scope, r.FacultyId)))
             .ToListAsync(cancellationToken);
 
+        var personal = await db.UserPermissions
+            .AsNoTracking()
+            .Where(p => userIds.Contains(p.UserId))
+            .Select(p => new GrantRow(p.UserId, p.Permission.Name, p.Scope, p.FacultyId))
+            .ToListAsync(cancellationToken);
+
         return fromRoles
+            .Concat(personal)
             .Where(row => IsUsable(row.Scope, row.FacultyId))
             .Select(row => (row.UserId, Grant: ToGrant(row.Permission, row.Scope, row.FacultyId)))
             .Distinct()

@@ -14,7 +14,7 @@ public class UserRoleService(AppDbContext db, UserPolicy policy, IUserAccessProv
 {
     public async Task SetAsync(int userId, SetRolesRequest request, CancellationToken cancellationToken)
     {
-        policy.EnsureMayAssignRoles();
+        policy.EnsureMayGrantRights();
         var user = await db.Users.Include(u => u.UserRoles).FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
             ?? throw AppException.NotFound();
         policy.EnsureNotSelf(userId);

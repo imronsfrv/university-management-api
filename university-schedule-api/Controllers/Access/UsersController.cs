@@ -11,7 +11,9 @@ namespace university_schedule_api.Controllers.Access;
 /// <summary>Creating and updating take different requests, so this is not a CrudController.</summary>
 [ResourcePermissions(PermissionNames.UsersRead)]
 public class UsersController(
-    IReadService<UserDto, UserQuery> service, UserCommandService commands, UserRoleService roles)
+    IReadService<UserDto, UserQuery> service, UserCommandService commands,
+    UserRoleService roles,
+    UserPermissionService permissions)
     : ReadController<UserDto, UserQuery>(service)
 {
     private readonly IReadService<UserDto, UserQuery> _users = service;
@@ -64,6 +66,16 @@ public class UsersController(
         int id, SetRolesRequest request, CancellationToken cancellationToken)
     {
         await roles.SetAsync(id, request, cancellationToken);
+        return await _users.GetByIdAsync(id, cancellationToken);
+    }
+
+    /// <summary>Personal rights, on top of the rights of the roles.</summary>
+    [RequirePermission(PermissionNames.RolesManage)]
+    [HttpPut("{id:int}/permissions")]
+    public async Task<ActionResult<UserDto>> SetPermissions(
+        int id, SetPermissionsRequest request, CancellationToken cancellationToken)
+    {
+        await permissions.SetAsync(id, request, cancellationToken);
         return await _users.GetByIdAsync(id, cancellationToken);
     }
 }

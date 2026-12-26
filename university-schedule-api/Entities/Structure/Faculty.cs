@@ -9,4 +9,5 @@ public class Faculty : BaseEntity
 
     public ICollection<Department> Departments { get; } = [];
     public ICollection<UserRole> UserRoles { get; } = [];
+    public ICollection<UserPermission> UserPermissions { get; } = [];
 }

@@ -12,8 +12,9 @@ public record UserDto(
     int? TeacherId,
     int? StudentId,
     DateTime CreatedAt,
-    IReadOnlyList<UserRoleDto> Roles) : IDto
+    IReadOnlyList<UserRoleDto> Roles,
+    IReadOnlyList<UserPermissionDto> PersonalPermissions) : IDto
 {
     /// <summary>What the caller may do with this user.</summary>
-    public UserActionsDto Actions { get; init; } = new(false, false, false, false, false);
+    public UserActionsDto Actions { get; init; } = new(false, false, false, false, false, false);
 }

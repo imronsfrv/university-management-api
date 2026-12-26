@@ -20,13 +20,15 @@ public class UserPolicy(ICurrentAccess current, IUserAccessProvider access)
     {
         var covered = !user.IsDeleted && grants.All(Caller.Covers);
         var manage = covered && Has(PermissionNames.UsersManage);
+        var grant = covered && !IsSelf(user.Id) && Has(PermissionNames.RolesManage);
 
         return new UserActionsDto(
             CanEdit: manage,
             CanDelete: manage && !IsSelf(user.Id),
             CanResetPassword: manage && !IsSelf(user.Id),
             CanUnlock: manage && user.IsLocked,
-            CanAssignRoles: covered && !IsSelf(user.Id) && Has(PermissionNames.RolesManage));
+            CanAssignRoles: grant,
+            CanAssignPermissions: grant);
     }
 
     public async Task EnsureCanManageAsync(int userId, CancellationToken cancellationToken)
@@ -51,7 +53,7 @@ public class UserPolicy(ICurrentAccess current, IUserAccessProvider access)
         }
     }
 
-    public void EnsureMayAssignRoles()
+    public void EnsureMayGrantRights()
     {
         if (!Has(PermissionNames.RolesManage))
         {

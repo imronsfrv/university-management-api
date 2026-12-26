@@ -36,6 +36,17 @@ public class UserService(AppDbContext db, UserPolicy policy, IUserAccessProvider
                         r.Role.Title,
                         r.FacultyId,
                         r.Faculty == null ? null : r.Faculty.Name))
+                    .ToList(),
+                u.UserPermissions
+                    .Where(p => !p.IsDeleted)
+                    .OrderBy(p => p.Permission.Name)
+                    .Select(p => new UserPermissionDto(
+                        p.PermissionId,
+                        p.Permission.Name,
+                        p.Permission.Description,
+                        p.Scope,
+                        p.FacultyId,
+                        p.Faculty == null ? null : p.Faculty.Name))
                     .ToList());
         }
     }

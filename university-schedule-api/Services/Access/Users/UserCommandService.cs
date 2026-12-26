@@ -35,7 +35,7 @@ public class UserCommandService(
         };
         if (request.Roles is { Count: > 0 })
         {
-            policy.EnsureMayAssignRoles();
+            policy.EnsureMayGrantRights();
             await roles.ApplyAsync(user, request.Roles, cancellationToken);
         }
 
@@ -77,6 +77,7 @@ public class UserCommandService(
 
         await sessions.EndAllAsync(id, cancellationToken);
         db.RemoveRange(await db.UserRoles.Where(r => r.UserId == id).ToListAsync(cancellationToken));
+        db.RemoveRange(await db.UserPermissions.Where(p => p.UserId == id).ToListAsync(cancellationToken));
         db.Remove(user);
         await db.SaveChangesAsync(cancellationToken);
     }
