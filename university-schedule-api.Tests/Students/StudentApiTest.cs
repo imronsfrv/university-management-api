@@ -60,8 +60,8 @@ public abstract class StudentApiTest(TestDatabase database) : ApiTest(database)
             {
                 GroupId = group.Id,
                 Teacher = teacher,
-                Subject = new Subject { Name = Unique() },
-                PlanSemester = 1,
+                CurriculumItem = await TestCurricula.NewItemAsync(context, group),
+                LoadType = LoadType.Lecture,
                 Semester = new Semester
                 {
                     AcademicYear = year, Number = 1, StartDate = year.StartDate, EndDate = new DateOnly(1980, 12, 30)
