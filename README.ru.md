@@ -26,6 +26,15 @@
 .NET 10, ASP.NET Core, Entity Framework Core (database-first), SQL Server 2025, JWT, FluentValidation,
 Serilog, OpenAPI, EPPlus, QuestPDF. Тесты: xUnit и Moq на настоящем SQL Server.
 
+## Документация
+
+| Где | Что там |
+|---|---|
+| [docs/](docs/README.md) | Как устроена система и почему, по темам, на русском и английском |
+| [Коллекция Bruno](https://github.com/imronsfrv/university-schedule-bruno) | Каждый эндпоинт: кто может вызвать, примеры настоящих ответов, ошибки |
+| OpenAPI | Краткий список эндпоинтов: что делают и кто может их вызвать |
+| [db/README.md](db/README.md) | Диаграммы таблиц |
+
 ## Быстрый запуск в Docker
 
 Нужен Docker с плагином Compose и около 2 ГБ свободной памяти для SQL Server.
@@ -42,7 +51,7 @@ Compose запускает SQL Server, применяет скрипты из `d
 | Что | Где |
 |---|---|
 | API | `http://localhost:5253/api/v1` |
-| Описание OpenAPI | `http://localhost:5253/openapi/v1.json` |
+| Описание OpenAPI | `http://localhost:5253/openapi/v1-ru.json`, на английском `/openapi/v1.json` |
 | SQL Server | `localhost,14330`, логин `sa` |
 
 Первый администратор получает `ADMIN_LOGIN` и `ADMIN_PASSWORD` из `.env`:

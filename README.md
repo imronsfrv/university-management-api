@@ -26,6 +26,15 @@ grades and reports. A REST API for a React frontend, built with ASP.NET Core and
 .NET 10, ASP.NET Core, Entity Framework Core (database-first), SQL Server 2025, JWT, FluentValidation,
 Serilog, OpenAPI, EPPlus, QuestPDF. Tests: xUnit and Moq against a real SQL Server.
 
+## Documentation
+
+| Where | What is in it |
+|---|---|
+| [docs/](docs/README.md) | How the system works and why, topic by topic, in English and Russian |
+| [Bruno collection](https://github.com/imronsfrv/university-schedule-bruno) | Every endpoint: who may call it, examples of real answers, errors |
+| OpenAPI | A short list of endpoints: what they do and who may call them |
+| [db/README.md](db/README.md) | Diagrams of the tables, in Russian |
+
 ## Quick start with Docker
 
 You need Docker with the Compose plugin and about 2 GB of free memory for SQL Server.
@@ -42,7 +51,7 @@ Compose starts SQL Server, applies the scripts from `db/` and then starts the AP
 | What | Where |
 |---|---|
 | API | `http://localhost:5253/api/v1` |
-| OpenAPI document | `http://localhost:5253/openapi/v1.json` |
+| OpenAPI document | `http://localhost:5253/openapi/v1.json`, in Russian `/openapi/v1-ru.json` |
 | SQL Server | `localhost,14330`, login `sa` |
 
 The first administrator gets `ADMIN_LOGIN` and `ADMIN_PASSWORD` from `.env`:
