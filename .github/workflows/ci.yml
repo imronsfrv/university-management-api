@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # The server lives only as long as this job, so its password is not a secret.
+      SA_PASSWORD: Ci-only-${{ github.run_id }}
+    services:
+      db:
+        image: mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci-only-${{ github.run_id }}
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "SQLCMDPASSWORD=$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+          --health-start-period 30s
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      - run: dotnet build --configuration Release --no-restore
+      # The tests create the UniversityTest database from db/*.sql themselves.
+      - run: dotnet test --configuration Release --no-build
+        env:
+          ConnectionStrings__Default: Server=localhost;User Id=sa;Password=${{ env.SA_PASSWORD }};TrustServerCertificate=True
+
+  docker:
+    name: Docker Compose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Make .env with random passwords
+        run: |
+          sed -e "s/^MSSQL_SA_PASSWORD=$/MSSQL_SA_PASSWORD=Sa-$(openssl rand -hex 16)/" \
+              -e "s/^JWT_KEY=$/JWT_KEY=$(openssl rand -hex 32)/" \
+              -e "s/^ADMIN_PASSWORD=$/ADMIN_PASSWORD=Admin-1-$(openssl rand -hex 16)/" \
+              .env.example > .env
+      - run: docker compose up --detach --build --wait --wait-timeout 300
+      - run: ./docker/smoke-test.sh
+      - name: Applying the scripts again changes nothing
+        run: docker compose run --rm db-init
+      - name: Logs
+        if: failure()
+        run: docker compose logs
