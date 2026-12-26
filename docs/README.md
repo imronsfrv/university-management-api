@@ -14,6 +14,8 @@ How the system works and why: the business rules in plain words and where they l
 | [Teachers](en/teachers.md) | [Преподаватели](ru/teachers.md) |
 | [Curricula and load](en/curricula.md) | [Учебные планы и нагрузка](ru/curricula.md) |
 | [Schedule and held classes](en/schedule.md) | [Расписание и проведённые пары](ru/schedule.md) |
+| [Attendance](en/attendance.md) | [Посещаемость](ru/attendance.md) |
+| [Grades, statements and debts](en/grades.md) | [Оценки, ведомости и долги](ru/grades.md) |
 
 - Endpoints with examples and errors are in the Bruno collection. Эндпоинты с примерами и ошибками описаны
   в коллекции Bruno.

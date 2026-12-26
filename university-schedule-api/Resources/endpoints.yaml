@@ -684,3 +684,97 @@ endpoints:
     GetPage:
       en: Get the planned hours of teachers for a year or a semester; a teacher sees only their own
       ru: Часы преподавателей по плану за год или семестр; преподаватель видит только свои
+
+  # attendance
+  Attendance:
+    GetPage:
+      en: List the marks one by one; a student sees only their own
+      ru: Отметки по одной; студент видит только свои
+    GetById:
+      en: Get one mark
+      ru: Одна отметка
+    Statuses:
+      en: List the possible marks with their names; for any signed-in user
+      ru: Возможные отметки и их названия; для любого вошедшего
+  LessonAttendance:
+    Get:
+      en: Get the journal of a held class; not for students
+      ru: Журнал проведённой пары; не для студентов
+    Save:
+      en: Mark students in the journal; for the teacher who gave the class and the dean's office
+      ru: Отметить студентов в журнале; для преподавателя, который провёл пару, и деканата
+  AttendanceStatistics:
+    Students:
+      en: Get the attendance by student in percent; a student sees only their own
+      ru: Посещаемость по студентам в процентах; студент видит только свою
+    Groups:
+      en: Get the attendance by group in percent; empty for a student
+      ru: Посещаемость по группам в процентах; для студента пусто
+    Subjects:
+      en: Get the attendance by subject in percent
+      ru: Посещаемость по предметам в процентах
+
+  # grading
+  Assessments:
+    GetPage:
+      en: List the assessments, with filters; not for students
+      ru: Контрольные мероприятия с фильтрами; не для студентов
+    GetById:
+      en: Get an assessment and what can be done with it
+      ru: Одно мероприятие и что с ним можно сделать
+    Create:
+      en: Create a current work, a module, an exam, a credit or a coursework
+      ru: Создать текущую работу, модуль, экзамен, зачёт или курсовую
+    Update:
+      en: Change an assessment; once there are grades only the name changes
+      ru: Изменить мероприятие; когда есть оценки, меняется только название
+    Delete:
+      en: Delete an assessment without grades
+      ru: Удалить мероприятие без оценок
+    Kinds:
+      en: List the kinds of assessments with their names; for any signed-in user
+      ru: Виды мероприятий и их названия; для любого вошедшего
+  AssessmentGrades:
+    Get:
+      en: Get the students of an assessment with their results; not for students
+      ru: Студенты мероприятия и их результаты; не для студентов
+    Save:
+      en: Give results to students; for the teachers of the subject
+      ru: Поставить результаты студентам; для преподавателей предмета
+  Statements:
+    Get:
+      en: Get everything the printed statement shows
+      ru: Всё, что печатается в ведомости
+    Export:
+      en: Download the statement as Excel, CSV or PDF
+      ru: Скачать ведомость в Excel, CSV или PDF
+    Close:
+      en: Close a statement when everybody has a result; the results do not change after that
+      ru: Закрыть ведомость, когда результат есть у всех; после этого он не меняется
+    Reopen:
+      en: Open a closed statement again; only for the administrator
+      ru: Снова открыть закрытую ведомость; только для администратора
+    Retake:
+      en: Set a retake for those who have not passed
+      ru: Назначить пересдачу для тех, кто не сдал
+  Grades:
+    GetPage:
+      en: List the grades one by one; a student sees only their own
+      ru: Оценки по одной; студент видит только свои
+    GetById:
+      en: Get one grade
+      ru: Одна оценка
+  GradeStatistics:
+    Students:
+      en: Get the average mark and the share of passes by student; a student sees only their own
+      ru: Средний балл и доля сданного по студентам; студент видит только свои
+    Groups:
+      en: Get the average mark and the share of passes by group; empty for a student
+      ru: Средний балл и доля сданного по группам; для студента пусто
+    Subjects:
+      en: Get the average mark and the share of passes by subject
+      ru: Средний балл и доля сданного по предметам
+  AcademicDebts:
+    GetPage:
+      en: List what students have not passed of their curriculum; a student sees only their own
+      ru: Что студенты не сдали из учебного плана; студент видит только свои долги
