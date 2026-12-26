@@ -153,7 +153,7 @@ public class AuthTests(TestDatabase database) : IAsyncLifetime
 
         Assert.Equal("Admin", Assert.Single(me.Roles).Name);
         Assert.Contains(me.Permissions, p => p is { Name: "users.manage", All: true });
-        Assert.Equal(["users", "audit"], me.Menu.Where(m => m.Section.Key == "service").Select(m => m.Key));
+        Assert.Equal(["reports", "users", "audit"], me.Menu.Where(m => m.Section.Key == "service").Select(m => m.Key));
         Assert.Contains(me.Menu, m => m is { Key: "groups", Section.Key: "study" });
         await ResponseAssert.ProblemAsync(afterwards, HttpStatusCode.Unauthorized, "not_auth");
     }
