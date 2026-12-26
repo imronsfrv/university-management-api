@@ -51,6 +51,19 @@ public static class ErrorKeys
     public const string LessonTypeForSchedule = "lesson_type_for_schedule";
     public const string SemesterHasSchedule = "semester_has_schedule";
 
+    public const string AssessmentAhead = "assessment_ahead";
+    public const string AssessmentHasGrades = "assessment_has_grades";
+    public const string GradeHasRetake = "grade_has_retake";
+    public const string NoStatement = "no_statement";
+    public const string StatementExists = "statement_exists";
+    public const string StatementClosed = "statement_closed";
+    public const string StatementNotClosed = "statement_not_closed";
+    public const string StatementIncomplete = "statement_incomplete";
+    public const string RetakeExists = "retake_exists";
+    public const string NoAttemptsLeft = "no_attempts_left";
+    public const string NobodyToRetake = "nobody_to_retake";
+    public const string CurriculumItemHasStatement = "curriculum_item_has_statement";
+
     public const string OtherFaculty = "other_faculty";
     public const string MovementNotAllowed = "movement_not_allowed";
     public const string StudentHasHistory = "student_has_history";

@@ -37,6 +37,9 @@ public static class PermissionNames
     public const string LessonsManage = "lessons.manage";
     public const string AttendanceRead = "attendance.read";
     public const string AttendanceManage = "attendance.manage";
+    public const string GradesRead = "grades.read";
+    public const string GradesManage = "grades.manage";
+    public const string GradesReopen = "grades.reopen";
     public const string AnnouncementsManage = "announcements.manage";
 
     // Nothing limits these records to a faculty or to "own" ones, so only the All scope makes sense.
@@ -44,7 +47,7 @@ public static class PermissionNames
     [
         UsersRead, UsersManage, RolesManage, AuditRead,
         DictionariesRead, DictionariesManage, StructureRead, StructureManage,
-        ScheduleManage, AnnouncementsManage
+        ScheduleManage, GradesReopen, AnnouncementsManage
     ];
 
     public static IReadOnlyList<PermissionScope> ScopesOf(string permission) => Unlimited.Contains(permission)
