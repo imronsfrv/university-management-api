@@ -3,9 +3,8 @@ using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Entities.Structure;
 
-public class Department : BaseEntity
+public class Department : NamedEntity
 {
-    public string Name { get; set; } = null!;
     public int FacultyId { get; set; }
 
     public Faculty Faculty { get; set; } = null!;

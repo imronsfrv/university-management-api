@@ -1,0 +1,64 @@
+using System.Linq.Expressions;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
+using university_schedule_api.Authorization;
+using university_schedule_api.Data;
+using university_schedule_api.DTOs.Curricula;
+using university_schedule_api.Entities.Curricula;
+using university_schedule_api.Services.Access.Permissions;
+using university_schedule_api.Services.Common;
+using university_schedule_api.Validators.Common;
+
+namespace university_schedule_api.Services.Curricula;
+
+public class SemesterService(AppDbContext db, IValidator<SemesterRequest> validator, ICurrentAccess current)
+    : ResourceService<Semester, SemesterDto, SemesterQuery, SemesterRequest>(db, validator, current)
+{
+    protected override string ManagePermission => PermissionNames.DictionariesManage;
+
+    protected override Expression<Func<Semester, SemesterDto>> Projection => s => new SemesterDto(
+        s.Id, s.AcademicYearId, s.AcademicYear.Name, s.Number, s.StartDate, s.EndDate);
+
+    protected override SortMap<Semester> Sorting { get; } = new SortMap<Semester>()
+        .Add("startDate", s => s.StartDate);
+
+    protected override IQueryable<Semester> Filter(IQueryable<Semester> query, SemesterQuery request)
+    {
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            query = query.Where(s => s.AcademicYear.Name.Contains(request.Search));
+        }
+
+        return request.AcademicYearId is { } yearId ? query.Where(s => s.AcademicYearId == yearId) : query;
+    }
+
+    protected override void Apply(Semester entity, SemesterRequest request)
+    {
+        entity.AcademicYearId = request.AcademicYearId;
+        entity.Number = request.Number;
+        entity.StartDate = request.StartDate;
+        entity.EndDate = request.EndDate;
+    }
+
+    protected override async Task CheckAsync(Semester semester, CancellationToken cancellationToken)
+    {
+        var year = await Db.AcademicYears.AsNoTracking()
+            .FirstOrDefaultAsync(y => y.Id == semester.AcademicYearId, cancellationToken);
+
+        // A missing year is reported by the reference check on saving.
+        if (year is not null && (semester.StartDate < year.StartDate || semester.EndDate > year.EndDate))
+        {
+            throw FieldError.For("StartDate", "Семестр должен быть внутри дат учебного года");
+        }
+
+        // The first semester ends before the second one starts.
+        if (await Db.Semesters.AnyAsync(
+            s => s.Id != semester.Id && s.AcademicYearId == semester.AcademicYearId
+                && (s.Number < semester.Number && s.EndDate >= semester.StartDate
+                    || s.Number > semester.Number && s.StartDate <= semester.EndDate),
+            cancellationToken))
+        {
+            throw FieldError.For("StartDate", "Даты пересекаются с другим семестром этого года");
+        }
+    }
+}

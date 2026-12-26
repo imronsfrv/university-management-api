@@ -9,6 +9,7 @@ public static class ErrorKeys
     public const string NotFound = "not_found";
     public const string MethodNotAllowed = "method_not_allowed";
     public const string Conflict = "conflict";
+    public const string PayloadTooLarge = "payload_too_large";
     public const string UnsupportedMediaType = "unsupported_media_type";
     public const string ServerError = "server_error";
     public const string UnknownError = "unknown_error";
@@ -33,6 +34,7 @@ public static class ErrorKeys
     public const string RelationViolation = "relation_violation";
     public const string RecordInUse = "record_in_use";
     public const string RelatedNotFound = "related_not_found";
+    public const string ControlFormInUse = "control_form_in_use";
 
     public static string ForStatus(int? status) => status switch
     {
@@ -42,6 +44,7 @@ public static class ErrorKeys
         404 => NotFound,
         405 => MethodNotAllowed,
         409 => Conflict,
+        413 => PayloadTooLarge,
         415 => UnsupportedMediaType,
         >= 500 => ServerError,
         _ => UnknownError

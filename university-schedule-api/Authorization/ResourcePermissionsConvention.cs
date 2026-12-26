@@ -40,11 +40,17 @@ public class ResourcePermissionsConvention : IApplicationModelConvention
             return;
         }
 
-        var permission = (reads ? resource?.Read : resource?.Manage)
-            ?? throw Missing(controller, action, "[ResourcePermissions] with read and manage permissions");
+        var permission = reads ? resource?.Read : resource?.Manage;
+        if (resource is null || permission is null && !reads)
+        {
+            throw Missing(controller, action, "[ResourcePermissions] with read and manage permissions");
+        }
+
         foreach (var selector in action.Selectors)
         {
-            selector.EndpointMetadata.Add(new RequirePermissionAttribute(permission, resource!.Scoped));
+            selector.EndpointMetadata.Add(permission is null
+                ? new AuthorizeAttribute()
+                : new RequirePermissionAttribute(permission, resource.Scoped));
         }
     }
 

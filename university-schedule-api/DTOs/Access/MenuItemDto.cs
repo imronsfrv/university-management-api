@@ -1,3 +1,4 @@
 namespace university_schedule_api.DTOs.Access;
 
-public record MenuItemDto(string Key, string Title);
+/// <summary><c>Section</c> is the submenu the item belongs to.</summary>
+public record MenuItemDto(string Key, string Title, MenuSectionDto Section);

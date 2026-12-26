@@ -5,16 +5,17 @@ using university_schedule_api.Entities.Structure;
 
 namespace university_schedule_api.Data.Configurations.Structure;
 
-public class DepartmentConfiguration : BaseEntityConfiguration<Department>
+public class DepartmentConfiguration : NamedEntityConfiguration<Department>
 {
     protected override string TableName => "Кафедры";
 
+    protected override int NameLength => 200;
+
     protected override void ConfigureEntity(EntityTypeBuilder<Department> builder)
     {
-        builder.Property(e => e.Name).HasColumnName("Название").HasMaxLength(200);
-        builder.Property(e => e.FacultyId).HasColumnName("КодФакультета");
+        base.ConfigureEntity(builder);
 
-        builder.HasIndex(e => e.Name).IsUnique().HasFilter(NotDeleted);
+        builder.Property(e => e.FacultyId).HasColumnName("КодФакультета");
 
         builder.HasOne(e => e.Faculty).WithMany(e => e.Departments)
             .HasForeignKey(e => e.FacultyId);

@@ -5,6 +5,7 @@ using university_schedule_api.Entities.Audit;
 using university_schedule_api.Entities.Curricula;
 using university_schedule_api.Entities.Dictionaries;
 using university_schedule_api.Entities.Grading;
+using university_schedule_api.Entities.Information;
 using university_schedule_api.Entities.Schedule;
 using university_schedule_api.Entities.Structure;
 using university_schedule_api.Entities.Students;
@@ -15,10 +16,13 @@ namespace university_schedule_api.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<AcademicYear> AcademicYears => Set<AcademicYear>();
+    public DbSet<Announcement> Announcements => Set<Announcement>();
     public DbSet<Assessment> Assessments => Set<Assessment>();
     public DbSet<Attendance> Attendances => Set<Attendance>();
     public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Bell> Bells => Set<Bell>();
+    public DbSet<Building> Buildings => Set<Building>();
     public DbSet<ClassroomType> ClassroomTypes => Set<ClassroomType>();
     public DbSet<Classroom> Classrooms => Set<Classroom>();
     public DbSet<ControlForm> ControlForms => Set<ControlForm>();
@@ -34,6 +38,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<LessonType> LessonTypes => Set<LessonType>();
     public DbSet<Lesson> Lessons => Set<Lesson>();
     public DbSet<Nationality> Nationalities => Set<Nationality>();
+    public DbSet<NormativeDocument> NormativeDocuments => Set<NormativeDocument>();
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();

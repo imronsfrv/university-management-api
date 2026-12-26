@@ -17,12 +17,16 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
     /// <summary>Copies the request into a new or existing entity.</summary>
     protected abstract void Apply(TEntity entity, TRequest request);
 
+    /// <summary>Rules that need other records; runs after <see cref="Apply"/>, before saving.</summary>
+    protected virtual Task CheckAsync(TEntity entity, CancellationToken cancellationToken) => Task.CompletedTask;
+
     public async Task<TDto> CreateAsync(TRequest request, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
 
         var entity = new TEntity();
         Apply(entity, request);
+        await CheckAsync(entity, cancellationToken);
         Db.Add(entity);
         await SaveInScopeAsync(entity, cancellationToken);
 
@@ -35,6 +39,7 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
 
         var entity = await LoadAsync(id, cancellationToken);
         Apply(entity, request);
+        await CheckAsync(entity, cancellationToken);
         await SaveInScopeAsync(entity, cancellationToken);
 
         return await GetByIdAsync(id, cancellationToken);

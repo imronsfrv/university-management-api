@@ -40,6 +40,9 @@ public sealed class ApiHost : IAsyncDisposable
         builder.Services.AddDatabase(builder.Configuration);
         builder.Services.AddAuth(builder.Configuration);
         builder.Services.AddUserManagement();
+        builder.Services.AddDictionaries();
+        builder.Services.AddStructure();
+        builder.Services.AddInformation();
         builder.Services.AddAuditViewing(builder.Configuration);
         builder.Services.AddControllers().AddApplicationPart(typeof(AuthController).Assembly);
         if (time is not null)

@@ -3,9 +3,7 @@ using university_schedule_api.Entities.Students;
 
 namespace university_schedule_api.Entities.Dictionaries;
 
-public class Country : BaseEntity
+public class Country : NamedEntity
 {
-    public string Name { get; set; } = null!;
-
     public ICollection<Student> Students { get; } = [];
 }

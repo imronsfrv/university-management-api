@@ -9,7 +9,7 @@ using university_schedule_api.Services.Common;
 
 namespace university_schedule_api.Tests.Samples;
 
-// The smallest possible use of the base classes; the real dictionaries come with stage 4.
+// The smallest possible use of the base classes. The real dictionaries are built on NamedItemService.
 
 public record CountryDto(int Id, string Name) : IDto;
 
