@@ -1,15 +1,24 @@
-using Microsoft.AspNetCore.Identity;
-using university_schedule_api.Entities.Access;
+using BCrypt.Net;
 
 namespace university_schedule_api.Services.Access.Auth;
 
-/// <summary>Salted PBKDF2 from ASP.NET Core; the passwords themselves are never stored.</summary>
+/// <summary>Salted BCrypt hashes; the passwords themselves are never stored.</summary>
 public class PasswordService : IPasswordService
 {
-    private readonly PasswordHasher<User> _hasher = new();
+    // "Enhanced" hashes the password with SHA-384 first: plain BCrypt ignores everything after 72 bytes,
+    // which is only 36 Cyrillic letters.
+    public string Hash(string password) => BCrypt.Net.BCrypt.EnhancedHashPassword(password);
 
-    public string Hash(string password) => _hasher.HashPassword(null!, password);
-
-    public bool Verify(string hash, string password) =>
-        _hasher.VerifyHashedPassword(null!, hash, password) != PasswordVerificationResult.Failed;
+    public bool Verify(string hash, string password)
+    {
+        try
+        {
+            return BCrypt.Net.BCrypt.EnhancedVerify(password, hash);
+        }
+        catch (SaltParseException)
+        {
+            // Not a BCrypt hash: no password fits it, an administrator has to set a new one.
+            return false;
+        }
+    }
 }
