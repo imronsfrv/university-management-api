@@ -36,6 +36,13 @@ public static class ErrorKeys
     public const string RelatedNotFound = "related_not_found";
     public const string ControlFormInUse = "control_form_in_use";
 
+    public const string CurriculumInUse = "curriculum_in_use";
+    public const string CurriculumItemInUse = "curriculum_item_in_use";
+    public const string AssignmentInUse = "assignment_in_use";
+    public const string LoadAlreadyAssigned = "load_already_assigned";
+    public const string GroupHasAssignments = "group_has_assignments";
+    public const string SemesterHasAssignments = "semester_has_assignments";
+
     public const string OtherFaculty = "other_faculty";
     public const string MovementNotAllowed = "movement_not_allowed";
     public const string StudentHasHistory = "student_has_history";

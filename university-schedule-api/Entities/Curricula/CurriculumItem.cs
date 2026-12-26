@@ -18,9 +18,11 @@ public class CurriculumItem : BaseEntity
     public short ExamHours { get; set; }
     public short RatingHours { get; set; }
     public short OtherHours { get; set; }
+    public short SelfStudyHours { get; set; }
     public bool HasCoursework { get; set; }
 
     public Subject Subject { get; set; } = null!;
     public Curriculum Curriculum { get; set; } = null!;
     public ControlForm ControlForm { get; set; } = null!;
+    public ICollection<TeachingAssignment> TeachingAssignments { get; } = [];
 }

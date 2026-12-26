@@ -1,0 +1,183 @@
+using System.Linq.Expressions;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
+using university_schedule_api.Authorization;
+using university_schedule_api.Data;
+using university_schedule_api.DTOs.Curricula;
+using university_schedule_api.Entities.Curricula;
+using university_schedule_api.Errors;
+using university_schedule_api.Exceptions;
+using university_schedule_api.Services.Access.Permissions;
+using university_schedule_api.Services.Common;
+
+namespace university_schedule_api.Services.Curricula;
+
+/// <summary>
+/// Assigning teachers. A faculty permission covers the assignments of the faculty's groups; "own"
+/// covers those of the teacher.
+/// </summary>
+public class TeachingAssignmentService(
+    AppDbContext db,
+    IValidator<TeachingAssignmentRequest> validator,
+    ICurrentAccess current,
+    TeachingAssignmentRules rules,
+    LectureStreams streams)
+    : ResourceService<TeachingAssignment, TeachingAssignmentDto, TeachingAssignmentQuery, TeachingAssignmentRequest>(
+        db, validator, current)
+{
+    protected override string ManagePermission => PermissionNames.AssignmentsManage;
+
+    protected override Expression<Func<TeachingAssignment, TeachingAssignmentDto>> Projection =>
+        a => new TeachingAssignmentDto(
+            a.Id,
+            a.CurriculumItemId,
+            a.CurriculumItem.CurriculumId,
+            a.CurriculumItem.SubjectId,
+            a.CurriculumItem.Subject.Name,
+            a.GroupId,
+            a.Group.Name,
+            a.TeacherId,
+            (a.Teacher.LastName + " " + a.Teacher.FirstName + " " + a.Teacher.MiddleName).Trim(),
+            a.LoadType,
+            a.Subgroup,
+            a.Stream,
+            a.CurriculumItem.Semester,
+            a.SemesterId,
+            a.Semester.AcademicYearId,
+            a.Semester.AcademicYear.Name,
+            a.Semester.Number,
+            new CurriculumHours(
+                a.CurriculumItem.LectureHours,
+                a.CurriculumItem.PracticeHours,
+                a.CurriculumItem.SeminarHours,
+                a.CurriculumItem.LabHours,
+                a.CurriculumItem.ConsultationHours,
+                a.CurriculumItem.CreditHours,
+                a.CurriculumItem.ExamHours,
+                a.CurriculumItem.RatingHours,
+                a.CurriculumItem.OtherHours,
+                a.CurriculumItem.SelfStudyHours).Of(a.LoadType));
+
+    protected override SortMap<TeachingAssignment> Sorting { get; } =
+        new SortMap<TeachingAssignment>(defaultSort: "subjectName")
+            .Add("subjectName", a => a.CurriculumItem.Subject.Name)
+            .Add("groupName", a => a.Group.Name)
+            .Add("teacherName", a => a.Teacher.LastName + " " + a.Teacher.FirstName);
+
+    protected override IQueryable<TeachingAssignment> Limit(
+        IQueryable<TeachingAssignment> query, PermissionAccess access)
+    {
+        if (access.All)
+        {
+            return query;
+        }
+
+        var faculties = access.FacultyIds;
+        var own = access.Own;
+        var userId = Access.User!.UserId;
+        var users = Db.Users;
+        return query.Where(a =>
+            faculties.Contains(a.Group.Specialty.Department.FacultyId)
+            || own && users.Any(u => u.Id == userId && u.TeacherId == a.TeacherId));
+    }
+
+    protected override IQueryable<TeachingAssignment> Filter(
+        IQueryable<TeachingAssignment> query, TeachingAssignmentQuery request)
+    {
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var search = request.Search.Trim();
+            query = query.Where(a => a.CurriculumItem.Subject.Name.Contains(search)
+                || a.Group.Name.Contains(search)
+                || (a.Teacher.LastName + " " + a.Teacher.FirstName + " " + a.Teacher.MiddleName).Contains(search));
+        }
+
+        if (request.CurriculumItemId is { } itemId)
+        {
+            query = query.Where(a => a.CurriculumItemId == itemId);
+        }
+
+        if (request.GroupId is { } groupId)
+        {
+            query = query.Where(a => a.GroupId == groupId);
+        }
+
+        if (request.TeacherId is { } teacherId)
+        {
+            query = query.Where(a => a.TeacherId == teacherId);
+        }
+
+        if (request.SubjectId is { } subjectId)
+        {
+            query = query.Where(a => a.CurriculumItem.SubjectId == subjectId);
+        }
+
+        if (request.AcademicYearId is { } yearId)
+        {
+            query = query.Where(a => a.Semester.AcademicYearId == yearId);
+        }
+
+        if (request.SemesterId is { } semesterId)
+        {
+            query = query.Where(a => a.SemesterId == semesterId);
+        }
+
+        return request.LoadType is { } type ? query.Where(a => a.LoadType == type) : query;
+    }
+
+    protected override void Apply(TeachingAssignment entity, TeachingAssignmentRequest request)
+    {
+        entity.CurriculumItemId = request.CurriculumItemId;
+        entity.GroupId = request.GroupId;
+        entity.TeacherId = request.TeacherId;
+        entity.LoadType = request.LoadType;
+        entity.Subgroup = request.Subgroup;
+        entity.Stream = request.Stream;
+    }
+
+    protected override async Task CheckAsync(TeachingAssignment entity, CancellationToken cancellationToken)
+    {
+        await EnsureCanChangeAsync(entity, cancellationToken);
+        await rules.ApplyAsync(entity, cancellationToken);
+
+        var colleagues = await streams.MatchAsync(entity, cancellationToken);
+        if (colleagues.Count == 0)
+        {
+            return;
+        }
+
+        // A stream has one lecturer, so the change reaches the other groups; all of them must be covered.
+        var ids = colleagues.Select(a => a.Id).ToList();
+        if (await Scope(Db.TeachingAssignments).CountAsync(a => ids.Contains(a.Id), cancellationToken) < ids.Count)
+        {
+            throw AppException.Forbidden();
+        }
+
+        foreach (var colleague in colleagues)
+        {
+            colleague.TeacherId = entity.TeacherId;
+        }
+    }
+
+    /// <summary>Lessons and assessments rely on what is taught and to whom.</summary>
+    private async Task EnsureCanChangeAsync(TeachingAssignment entity, CancellationToken cancellationToken)
+    {
+        if (entity.Id == 0)
+        {
+            return;
+        }
+
+        var entry = Db.Entry(entity);
+        var changed = entry.Property(a => a.CurriculumItemId).IsModified
+            || entry.Property(a => a.GroupId).IsModified
+            || entry.Property(a => a.LoadType).IsModified
+            || entry.Property(a => a.Subgroup).IsModified;
+
+        if (changed
+            && (await Db.ScheduleEntries.AnyAsync(s => s.TeachingAssignmentId == entity.Id, cancellationToken)
+                || await Db.Assessments.AnyAsync(a => a.TeachingAssignmentId == entity.Id, cancellationToken)))
+        {
+            throw AppException.Conflict(ErrorKeys.AssignmentInUse);
+        }
+    }
+}

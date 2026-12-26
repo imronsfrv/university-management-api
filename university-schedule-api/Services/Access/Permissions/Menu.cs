@@ -20,6 +20,9 @@ public static class Menu
         (PermissionNames.GroupsRead, new MenuItemDto("groups", "Учебные группы", Study)),
         (PermissionNames.StudentsRead, new MenuItemDto("students", "Студенты", Study)),
         (PermissionNames.TeachersRead, new MenuItemDto("teachers", "Преподаватели", Study)),
+        (PermissionNames.CurriculaRead, new MenuItemDto("curricula", "Учебные планы", Study)),
+        (PermissionNames.AssignmentsRead, new MenuItemDto("teachingAssignments", "Закрепление дисциплин", Study)),
+        (PermissionNames.AssignmentsRead, new MenuItemDto("teachingLoad", "Нагрузка преподавателей", Study)),
         (PermissionNames.StructureRead, new MenuItemDto("buildings", "Корпуса", Study)),
         (PermissionNames.StructureRead, new MenuItemDto("classrooms", "Аудитории", Study)),
 
