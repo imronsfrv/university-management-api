@@ -31,4 +31,5 @@ public class TeachingAssignment : BaseEntity
     public Semester Semester { get; set; } = null!;
     public ICollection<Assessment> Assessments { get; } = [];
     public ICollection<ScheduleEntry> ScheduleEntries { get; } = [];
+    public ICollection<SubgroupStudent> SubgroupStudents { get; } = [];
 }

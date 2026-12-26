@@ -1,6 +1,7 @@
 using university_schedule_api.Attributes;
 using university_schedule_api.Entities.Access;
 using university_schedule_api.Entities.Common;
+using university_schedule_api.Entities.Curricula;
 using university_schedule_api.Entities.Dictionaries;
 using university_schedule_api.Entities.Grading;
 using university_schedule_api.Entities.Schedule;
@@ -47,6 +48,7 @@ public class Student : BaseEntity
     public ICollection<Grade> Grades { get; } = [];
     public User? User { get; set; }
     public ICollection<Attendance> Attendances { get; } = [];
+    public ICollection<SubgroupStudent> Subgroups { get; } = [];
     public ICollection<StudentParent> StudentParents { get; } = [];
     public ICollection<Enrollment> Enrollments { get; } = [];
     public ICollection<StudentMovement> Movements { get; } = [];
