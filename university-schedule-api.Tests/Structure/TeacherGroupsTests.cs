@@ -5,7 +5,6 @@ using university_schedule_api.DTOs.Common;
 using university_schedule_api.DTOs.Structure;
 using university_schedule_api.Entities.Access;
 using university_schedule_api.Entities.Curricula;
-using university_schedule_api.Entities.Teachers;
 using university_schedule_api.Enums;
 using university_schedule_api.Tests.Infrastructure;
 
@@ -22,10 +21,7 @@ public class TeacherGroupsTests(TestDatabase database) : ApiTest(database)
         var user = await TestUsers.CreateAsync(Database, "Teacher");
         await using (var context = Database.CreateContext())
         {
-            var teacher = new Teacher
-            {
-                LastName = Unique(), FirstName = "Тест", DepartmentId = taught.Specialty.DepartmentId
-            };
+            var teacher = await TestTeachers.NewAsync(context, taught.Specialty.DepartmentId);
             var year = new AcademicYear
             {
                 Name = Unique(), StartDate = new DateOnly(1990, 9, 1), EndDate = new DateOnly(1991, 6, 30)
