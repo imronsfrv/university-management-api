@@ -4,9 +4,8 @@ using university_schedule_api.Entities.Grading;
 
 namespace university_schedule_api.Entities.Dictionaries;
 
-public class ControlForm : BaseEntity
+public class ControlForm : NamedEntity
 {
-    public string Name { get; set; } = null!;
     public bool IsPassFail { get; set; }
 
     public ICollection<Assessment> Assessments { get; } = [];

@@ -5,15 +5,16 @@ using university_schedule_api.Entities.Dictionaries;
 
 namespace university_schedule_api.Data.Configurations.Dictionaries;
 
-public class ControlFormConfiguration : BaseEntityConfiguration<ControlForm>
+public class ControlFormConfiguration : NamedEntityConfiguration<ControlForm>
 {
     protected override string TableName => "ФормыКонтроля";
 
+    protected override int NameLength => 50;
+
     protected override void ConfigureEntity(EntityTypeBuilder<ControlForm> builder)
     {
-        builder.Property(e => e.Name).HasColumnName("Название").HasMaxLength(50);
-        builder.Property(e => e.IsPassFail).HasColumnName("ЗачетНезачет");
+        base.ConfigureEntity(builder);
 
-        builder.HasIndex(e => e.Name).IsUnique().HasFilter(NotDeleted);
+        builder.Property(e => e.IsPassFail).HasColumnName("ЗачетНезачет");
     }
 }

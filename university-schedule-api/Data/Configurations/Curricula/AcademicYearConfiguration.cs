@@ -5,16 +5,17 @@ using university_schedule_api.Entities.Curricula;
 
 namespace university_schedule_api.Data.Configurations.Curricula;
 
-public class AcademicYearConfiguration : BaseEntityConfiguration<AcademicYear>
+public class AcademicYearConfiguration : NamedEntityConfiguration<AcademicYear>
 {
     protected override string TableName => "УчебныеГоды";
 
+    protected override int NameLength => 20;
+
     protected override void ConfigureEntity(EntityTypeBuilder<AcademicYear> builder)
     {
-        builder.Property(e => e.Name).HasColumnName("Название").HasMaxLength(20);
+        base.ConfigureEntity(builder);
+
         builder.Property(e => e.StartDate).HasColumnName("ДатаНачала");
         builder.Property(e => e.EndDate).HasColumnName("ДатаОкончания");
-
-        builder.HasIndex(e => e.Name).IsUnique().HasFilter(NotDeleted);
     }
 }

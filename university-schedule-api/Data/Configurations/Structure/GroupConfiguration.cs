@@ -5,20 +5,26 @@ using university_schedule_api.Entities.Structure;
 
 namespace university_schedule_api.Data.Configurations.Structure;
 
-public class GroupConfiguration : BaseEntityConfiguration<Group>
+public class GroupConfiguration : NamedEntityConfiguration<Group>
 {
     protected override string TableName => "Группы";
 
+    protected override int NameLength => 50;
+
     protected override void ConfigureEntity(EntityTypeBuilder<Group> builder)
     {
-        builder.Property(e => e.Name).HasColumnName("Название").HasMaxLength(50);
+        base.ConfigureEntity(builder);
+
         builder.Property(e => e.SpecialtyId).HasColumnName("КодСпециальности");
+        builder.Property(e => e.EducationTypeId).HasColumnName("КодВидаОбразования");
+        builder.Property(e => e.StudyForm).HasColumnName("ФормаОбучения").HasMaxLength(20).HasConversion<string>();
         builder.Property(e => e.Course).HasColumnName("Курс");
         builder.Property(e => e.AdmissionYear).HasColumnName("ГодПоступления");
 
-        builder.HasIndex(e => e.Name).IsUnique().HasFilter(NotDeleted);
-
         builder.HasOne(e => e.Specialty).WithMany(e => e.Groups)
             .HasForeignKey(e => e.SpecialtyId);
+
+        builder.HasOne(e => e.EducationType).WithMany(e => e.Groups)
+            .HasForeignKey(e => e.EducationTypeId);
     }
 }
