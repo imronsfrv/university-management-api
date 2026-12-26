@@ -1,0 +1,24 @@
+using Microsoft.AspNetCore.Mvc;
+using university_schedule_api.Attributes;
+using university_schedule_api.Authorization;
+using university_schedule_api.DTOs.Curricula;
+using university_schedule_api.Services.Curricula;
+
+namespace university_schedule_api.Controllers.Curricula;
+
+/// <summary>Changed with the right to manage groups: the dean's office splits its groups.</summary>
+[ApiController]
+[Route("api/v1/teachingAssignments/{assignmentId:int}/students")]
+public class SubgroupStudentsController(SubgroupService subgroups) : ControllerBase
+{
+    [RequirePermission(PermissionNames.GroupsRead, scoped: true)]
+    [HttpGet]
+    public async Task<ActionResult<SubgroupListDto>> Get(int assignmentId, CancellationToken cancellationToken) =>
+        await subgroups.GetAsync(assignmentId, cancellationToken);
+
+    [RequirePermission(PermissionNames.GroupsManage, scoped: true)]
+    [HttpPut]
+    public async Task<ActionResult<SubgroupListDto>> Save(
+        int assignmentId, SubgroupListRequest request, CancellationToken cancellationToken) =>
+        await subgroups.SaveAsync(assignmentId, request, cancellationToken);
+}

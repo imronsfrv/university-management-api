@@ -19,6 +19,7 @@ public static class CurriculumExtensions
             ICrudService<TeachingAssignmentDto, TeachingAssignmentQuery, TeachingAssignmentRequest>,
             TeachingAssignmentService>();
         services.AddScoped<TeachingLoadService>();
+        services.AddScoped<SubgroupService>();
 
         return services;
     }

@@ -168,7 +168,14 @@ public class TeachingAssignmentService(
         }
     }
 
-    /// <summary>Lessons and assessments rely on what is taught and to whom.</summary>
+    /// <summary>The list of a subgroup goes with its assignment.</summary>
+    protected override async Task RemoveDependentsAsync(
+        TeachingAssignment entity, CancellationToken cancellationToken) =>
+        Db.RemoveRange(await Db.SubgroupStudents
+            .Where(x => x.TeachingAssignmentId == entity.Id)
+            .ToListAsync(cancellationToken));
+
+    /// <summary>Lessons, assessments and subgroup lists rely on what is taught and to whom.</summary>
     private async Task EnsureCanChangeAsync(TeachingAssignment entity, CancellationToken cancellationToken)
     {
         if (entity.Id == 0)
@@ -191,7 +198,9 @@ public class TeachingAssignmentService(
 
         if (changed
             && (await Db.ScheduleEntries.AnyAsync(s => s.TeachingAssignmentId == entity.Id, cancellationToken)
-                || await Db.Assessments.AnyAsync(a => a.TeachingAssignmentId == entity.Id, cancellationToken)))
+                || await Db.Assessments.AnyAsync(a => a.TeachingAssignmentId == entity.Id, cancellationToken)
+                || await Db.SubgroupStudents.AnyAsync(
+                    x => x.TeachingAssignmentId == entity.Id, cancellationToken)))
         {
             throw AppException.Conflict(ErrorKeys.AssignmentInUse);
         }
