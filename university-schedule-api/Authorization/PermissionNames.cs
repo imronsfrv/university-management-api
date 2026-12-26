@@ -27,6 +27,10 @@ public static class PermissionNames
     public const string TeachersManage = "teachers.manage";
     public const string TeachersDocumentsRead = "teachers.documents.read";
     public const string TeachersDocumentsManage = "teachers.documents.manage";
+    public const string CurriculaRead = "curricula.read";
+    public const string CurriculaManage = "curricula.manage";
+    public const string AssignmentsRead = "assignments.read";
+    public const string AssignmentsManage = "assignments.manage";
     public const string ScheduleManage = "schedule.manage";
     public const string AnnouncementsManage = "announcements.manage";
 

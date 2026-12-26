@@ -5,6 +5,8 @@ using university_schedule_api.Authorization;
 using university_schedule_api.Data;
 using university_schedule_api.DTOs.Curricula;
 using university_schedule_api.Entities.Curricula;
+using university_schedule_api.Errors;
+using university_schedule_api.Exceptions;
 using university_schedule_api.Services.Access.Permissions;
 using university_schedule_api.Services.Common;
 using university_schedule_api.Validators.Common;
@@ -42,6 +44,8 @@ public class SemesterService(AppDbContext db, IValidator<SemesterRequest> valida
 
     protected override async Task CheckAsync(Semester semester, CancellationToken cancellationToken)
     {
+        await EnsureCanMoveAsync(semester, cancellationToken);
+
         var year = await Db.AcademicYears.AsNoTracking()
             .FirstOrDefaultAsync(y => y.Id == semester.AcademicYearId, cancellationToken);
 
@@ -59,6 +63,23 @@ public class SemesterService(AppDbContext db, IValidator<SemesterRequest> valida
             cancellationToken))
         {
             throw FieldError.For("StartDate", "Даты пересекаются с другим семестром этого года");
+        }
+    }
+
+    /// <summary>Assignments rely on which semester of which year this is; the dates may still change.</summary>
+    private async Task EnsureCanMoveAsync(Semester semester, CancellationToken cancellationToken)
+    {
+        if (semester.Id == 0)
+        {
+            return;
+        }
+
+        var entry = Db.Entry(semester);
+        var moved = entry.Property(s => s.AcademicYearId).IsModified || entry.Property(s => s.Number).IsModified;
+
+        if (moved && await Db.TeachingAssignments.AnyAsync(a => a.SemesterId == semester.Id, cancellationToken))
+        {
+            throw AppException.Conflict(ErrorKeys.SemesterHasAssignments);
         }
     }
 }

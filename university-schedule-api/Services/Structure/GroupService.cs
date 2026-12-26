@@ -1,9 +1,12 @@
 using System.Linq.Expressions;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using university_schedule_api.Authorization;
 using university_schedule_api.Data;
 using university_schedule_api.DTOs.Structure;
 using university_schedule_api.Entities.Structure;
+using university_schedule_api.Errors;
+using university_schedule_api.Exceptions;
 using university_schedule_api.Services.Access.Permissions;
 using university_schedule_api.Services.Common;
 
@@ -108,5 +111,24 @@ public class GroupService(AppDbContext db, IValidator<GroupRequest> validator, I
         entity.StudyForm = request.StudyForm;
         entity.Course = request.Course;
         entity.AdmissionYear = request.AdmissionYear;
+    }
+
+    /// <summary>These three pick the curriculum, by which teachers are already assigned.</summary>
+    protected override async Task CheckAsync(Group entity, CancellationToken cancellationToken)
+    {
+        if (entity.Id == 0)
+        {
+            return;
+        }
+
+        var entry = Db.Entry(entity);
+        var moved = entry.Property(g => g.SpecialtyId).IsModified
+            || entry.Property(g => g.AdmissionYear).IsModified
+            || entry.Property(g => g.StudyForm).IsModified;
+
+        if (moved && await Db.TeachingAssignments.AnyAsync(a => a.GroupId == entity.Id, cancellationToken))
+        {
+            throw AppException.Conflict(ErrorKeys.GroupHasAssignments);
+        }
     }
 }
