@@ -21,4 +21,10 @@ public class SubgroupStudentsController(SubgroupService subgroups) : ControllerB
     public async Task<ActionResult<SubgroupListDto>> Save(
         int assignmentId, SubgroupListRequest request, CancellationToken cancellationToken) =>
         await subgroups.SaveAsync(assignmentId, request, cancellationToken);
+
+    /// <summary>Splits those who are in neither subgroup of these classes between the two.</summary>
+    [RequirePermission(PermissionNames.GroupsManage, scoped: true)]
+    [HttpPost("split")]
+    public async Task<ActionResult<SubgroupListDto>> Split(int assignmentId, CancellationToken cancellationToken) =>
+        await subgroups.SplitAsync(assignmentId, cancellationToken);
 }

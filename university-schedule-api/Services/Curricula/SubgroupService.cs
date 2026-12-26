@@ -86,6 +86,58 @@ public class SubgroupService(
         return await GetAsync(assignmentId, cancellationToken);
     }
 
+    /// <summary>
+    /// Puts those of the group who are in neither subgroup into one, alphabetically: the first half of
+    /// the group into subgroup 1, the rest into subgroup 2. Nobody already there is moved.
+    /// </summary>
+    public async Task<SubgroupListDto> SplitAsync(int assignmentId, CancellationToken cancellationToken)
+    {
+        await using (var transaction = await db.Database.BeginTransactionAsync(cancellationToken))
+        {
+            await scheduleLock.AcquireAsync(cancellationToken);
+            var assignment = await AssignmentAsync(assignmentId, cancellationToken);
+            var other = await AssignmentAsync(
+                await OtherSubgroupIdAsync(assignment, cancellationToken), cancellationToken);
+            var (first, second) = assignment.Subgroup == 1 ? (assignment, other) : (other, assignment);
+
+            var groupId = assignment.GroupId;
+            var students = await db.Students
+                .Where(s => s.Enrollments.Any(e => e.GroupId == groupId && e.ExpelledOn == null))
+                .OrderBy(s => s.LastName).ThenBy(s => s.FirstName).ThenBy(s => s.MiddleName).ThenBy(s => s.Id)
+                .Select(s => s.Id)
+                .ToListAsync(cancellationToken);
+            var listed = await db.SubgroupStudents
+                .Where(x => x.TeachingAssignmentId == first.Id || x.TeachingAssignmentId == second.Id)
+                .ToListAsync(cancellationToken);
+
+            var half = (students.Count + 1) / 2;
+            var inFirst = listed.Count(x => x.TeachingAssignmentId == first.Id && students.Contains(x.StudentId));
+            foreach (var studentId in students.Except(listed.Select(x => x.StudentId)))
+            {
+                var target = inFirst < half ? first : second;
+                inFirst += target == first ? 1 : 0;
+                db.Add(new SubgroupStudent { StudentId = studentId, TeachingAssignmentId = target.Id });
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        return await GetAsync(assignmentId, cancellationToken);
+    }
+
+    private async Task<int> OtherSubgroupIdAsync(
+        TeachingAssignment assignment, CancellationToken cancellationToken) =>
+        await db.TeachingAssignments
+            .Where(a => a.Id != assignment.Id
+                && a.CurriculumItemId == assignment.CurriculumItemId
+                && a.GroupId == assignment.GroupId
+                && a.LoadType == assignment.LoadType
+                && a.Subgroup != null)
+            .Select(a => (int?)a.Id)
+            .FirstOrDefaultAsync(cancellationToken)
+        ?? throw AppException.Conflict(ErrorKeys.NoSecondSubgroup);
+
     private async Task EnsureNotInOtherAsync(
         TeachingAssignment assignment, List<int> ids, CancellationToken cancellationToken)
     {
