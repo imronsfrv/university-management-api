@@ -8,6 +8,8 @@ How the system works and why: the business rules in plain words and where they l
 | [How the system works](en/how-it-works.md) | [Как устроена система](ru/how-it-works.md) |
 | [Signing in, roles and rights](en/access.md) | [Вход, роли и права](ru/access.md) |
 | [Audit log](en/audit.md) | [Журнал изменений](ru/audit.md) |
+| [University structure and dictionaries](en/structure.md) | [Структура университета и справочники](ru/structure.md) |
+| [Announcements, documents and bells](en/public-page.md) | [Объявления, документы и звонки](ru/public-page.md) |
 | [Schedule and held classes](en/schedule.md) | [Расписание и проведённые пары](ru/schedule.md) |
 
 - Endpoints with examples and errors are in the Bruno collection. Эндпоинты с примерами и ошибками описаны
