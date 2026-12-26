@@ -10,8 +10,16 @@ public record UserAccess(
     IReadOnlyList<UserRoleInfo> Roles,
     IReadOnlyList<PermissionGrant> Grants)
 {
+    public bool IsSuperAdmin => Grants.Contains(PermissionGrant.Everything);
+
     public PermissionAccess? Find(string permission)
     {
+        // Checked before the permissions: a SuperAdmin may do everything.
+        if (IsSuperAdmin)
+        {
+            return new PermissionAccess(true, [], false);
+        }
+
         var grants = Grants.Where(g => g.Permission == permission).ToList();
         return grants.Count == 0
             ? null

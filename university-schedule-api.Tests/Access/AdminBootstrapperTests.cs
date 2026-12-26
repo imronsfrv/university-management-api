@@ -1,6 +1,8 @@
+using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using university_schedule_api.DTOs.Access;
 using university_schedule_api.Options.Access;
 using university_schedule_api.Services.Access.Auth;
 using university_schedule_api.Tests.Infrastructure;
@@ -25,7 +27,9 @@ public class AdminBootstrapperTests(TestDatabase database)
 
         Assert.True(await ExistsAsync(login));
         Assert.False(await ExistsAsync("second-" + login));
-        await api.LoginAsync(login);
+        var client = await api.LoginAsync(login);
+        var me = await client.GetFromJsonAsync<CurrentUserResponse>("/api/v1/auth/me");
+        Assert.Equal("SuperAdmin", Assert.Single(me!.Roles).Name);
     }
 
     private static Task RunAsync(ApiHost api, string login, string password) =>
@@ -45,7 +49,7 @@ public class AdminBootstrapperTests(TestDatabase database)
     {
         await using var context = database.CreateContext();
         var admins = await context.Users
-            .Where(u => u.UserRoles.Any(r => r.Role.Name == "Admin"))
+            .Where(u => u.UserRoles.Any(r => r.Role.Name == "SuperAdmin"))
             .ToListAsync();
         admins.ForEach(admin => admin.IsActive = false);
         await context.SaveChangesAsync();

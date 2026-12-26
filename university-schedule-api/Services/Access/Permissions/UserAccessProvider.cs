@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using university_schedule_api.Authorization;
 using university_schedule_api.Data;
 using university_schedule_api.Enums;
 
@@ -45,6 +46,7 @@ public class UserAccessProvider(AppDbContext db) : IUserAccessProvider
 
         return fromRoles
             .Concat(personal)
+            .Concat(await SuperAdminRowsAsync(userIds, cancellationToken))
             .Where(row => IsUsable(row.Scope, row.FacultyId))
             .Select(row => (row.UserId, Grant: ToGrant(row.Permission, row.Scope, row.FacultyId)))
             .Distinct()
@@ -59,13 +61,42 @@ public class UserAccessProvider(AppDbContext db) : IUserAccessProvider
             .Where(r => r.Id == roleId)
             .Select(r => new
             {
+                r.Name,
                 Permissions = r.RolePermissions.Select(p => new { p.Permission.Name, p.Scope }).ToList()
             })
             .FirstOrDefaultAsync(cancellationToken);
 
+        if (role?.Name == RoleNames.SuperAdmin)
+        {
+            return [PermissionGrant.Everything];
+        }
+
         return role?.Permissions
             .Where(p => IsUsable(p.Scope, facultyId))
             .Select(p => ToGrant(p.Name, p.Scope, facultyId))
+            .ToList();
+    }
+
+    /// <summary>Every permission of the table, so that the caller sees them all in the list of rights.</summary>
+    private async Task<IReadOnlyList<GrantRow>> SuperAdminRowsAsync(
+        IReadOnlyCollection<int> userIds, CancellationToken cancellationToken)
+    {
+        var superAdmins = await db.UserRoles
+            .AsNoTracking()
+            .Where(r => userIds.Contains(r.UserId) && r.Role.Name == RoleNames.SuperAdmin)
+            .Select(r => r.UserId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        if (superAdmins.Count == 0)
+        {
+            return [];
+        }
+
+        var permissions = await db.Permissions.Select(p => p.Name).ToListAsync(cancellationToken);
+        permissions.Add(PermissionGrant.Everything.Permission);
+        return superAdmins
+            .SelectMany(userId => permissions.Select(
+                name => new GrantRow(userId, name, PermissionScope.All, null)))
             .ToList();
     }
 

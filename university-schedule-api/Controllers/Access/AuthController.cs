@@ -21,7 +21,7 @@ public class AuthController(IAuthService auth, ICurrentAccess current) : Control
             user.Login,
             user.DisplayName,
             user.Roles.Select(r => new CurrentRoleDto(r.Name, r.Title, r.FacultyId)).ToList(),
-            user.Grants.Select(g => g.Permission).Distinct().Order(StringComparer.Ordinal)
+            user.Grants.Where(g => g != PermissionGrant.Everything).Select(g => g.Permission).Distinct().Order(StringComparer.Ordinal)
                 .Select(name => (name, access: user.Find(name)!))
                 .Select(p => new CurrentPermissionDto(p.name, p.access.All, p.access.FacultyIds, p.access.Own))
                 .ToList(),

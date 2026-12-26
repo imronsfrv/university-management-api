@@ -165,6 +165,51 @@ public class UsersTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_super_admin_has_every_right_without_any_listed_for_the_role()
+    {
+        var super = await TestUsers.CreateAsync(database, "SuperAdmin");
+        var theirs = await _api.LoginAsync(super.Login);
+        await using var context = database.CreateContext();
+        var permissions = await context.Permissions.CountAsync();
+
+        var me = await ResponseAssert.OkAsync<CurrentUserResponse>(await theirs.GetAsync("/api/v1/auth/me"));
+        var roles = await theirs.GetFromJsonAsync<PagedResult<RoleDto>>("/api/v1/roles?pageSize=100", Json);
+        var audit = await theirs.GetAsync("/api/v1/Audit");
+
+        Assert.False(await context.RolePermissions.AnyAsync(p => p.Role.Name == "SuperAdmin"));
+        Assert.Equal(permissions, me.Permissions.Count);
+        Assert.All(me.Permissions, p => Assert.True(p.All));
+        Assert.Equal(permissions, roles!.Items.Single(r => r.Name == "SuperAdmin").Permissions.Count);
+        Assert.Equal(HttpStatusCode.OK, audit.StatusCode);
+    }
+
+    [Fact]
+    public async Task Only_a_super_admin_manages_a_super_admin_and_gives_the_role()
+    {
+        var super = await TestUsers.CreateAsync(database, "SuperAdmin");
+        var ordinary = await TestUsers.CreateAsync(database);
+        var role = new RoleAssignment(await RoleIdAsync("SuperAdmin"));
+
+        HttpResponseMessage[] refused =
+        [
+            await _client.PutAsJsonAsync(
+                $"/api/v1/users/{super.Id}/password", new ResetPasswordRequest("Sovsem-novyj-1")),
+            await _client.DeleteAsync($"/api/v1/users/{super.Id}"),
+            await SetRolesAsync(_client, ordinary.Id, role)
+        ];
+        var theirs = await _api.LoginAsync(super.Login);
+        var given = await SetRolesAsync(theirs, ordinary.Id, role);
+
+        foreach (var response in refused)
+        {
+            await ResponseAssert.ProblemAsync(response, HttpStatusCode.Forbidden, "higher_rights");
+        }
+
+        await ResponseAssert.OkAsync<UserDto>(given, Json);
+        Assert.Equal(HttpStatusCode.NoContent, (await theirs.DeleteAsync($"/api/v1/users/{ordinary.Id}")).StatusCode);
+    }
+
+    [Fact]
     public async Task Without_the_permission_the_users_are_closed()
     {
         var teacher = await TestUsers.CreateAsync(database, "Teacher");

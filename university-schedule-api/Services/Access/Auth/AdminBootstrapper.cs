@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using university_schedule_api.Authorization;
 using university_schedule_api.Data;
 using university_schedule_api.DTOs.Access;
 using university_schedule_api.Entities.Access;
@@ -8,11 +9,10 @@ using university_schedule_api.Validators.Access;
 
 namespace university_schedule_api.Services.Access.Auth;
 
-/// <summary>Creates the first administrator from Admin:Login and Admin:Password, if there is none.</summary>
+/// <summary>Creates the first SuperAdmin from Admin:Login and Admin:Password, if there is none.</summary>
 public class AdminBootstrapper(
     IServiceScopeFactory scopes, IOptions<AdminOptions> options, ILogger<AdminBootstrapper> logger) : IHostedService
 {
-    private const string AdminRole = "Admin";
     private const string DisplayName = "Администратор";
 
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -36,7 +36,7 @@ public class AdminBootstrapper(
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         if (await db.Users.AnyAsync(
-            u => u.IsActive && u.UserRoles.Any(r => r.Role.Name == AdminRole), cancellationToken))
+            u => u.IsActive && u.UserRoles.Any(r => r.Role.Name == RoleNames.SuperAdmin), cancellationToken))
         {
             return;
         }
@@ -64,7 +64,7 @@ public class AdminBootstrapper(
             return;
         }
 
-        var roleId = await db.Roles.Where(r => r.Name == AdminRole).Select(r => r.Id).SingleAsync(cancellationToken);
+        var roleId = await db.Roles.Where(r => r.Name == RoleNames.SuperAdmin).Select(r => r.Id).SingleAsync(cancellationToken);
         var passwords = scope.ServiceProvider.GetRequiredService<IPasswordService>();
         var user = new User { Login = login, DisplayName = DisplayName, PasswordHash = passwords.Hash(password) };
         user.UserRoles.Add(new UserRole { RoleId = roleId });
