@@ -15,6 +15,14 @@ public static class PermissionNames
     public const string StructureManage = "structure.manage";
     public const string GroupsRead = "groups.read";
     public const string GroupsManage = "groups.manage";
+    public const string StudentsRead = "students.read";
+    public const string StudentsManage = "students.manage";
+    public const string StudentsDocumentsRead = "students.documents.read";
+    public const string StudentsDocumentsManage = "students.documents.manage";
+    public const string StudentsSensitiveRead = "students.sensitive.read";
+    public const string StudentsSensitiveManage = "students.sensitive.manage";
+    public const string StudentsPhotoRead = "students.photo.read";
+    public const string StudentsPhotoManage = "students.photo.manage";
     public const string ScheduleManage = "schedule.manage";
     public const string AnnouncementsManage = "announcements.manage";
 

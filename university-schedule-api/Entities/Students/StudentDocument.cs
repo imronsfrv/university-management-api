@@ -1,3 +1,4 @@
+using university_schedule_api.Attributes;
 using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Dictionaries;
 
@@ -13,6 +14,14 @@ public class StudentDocument : BaseEntity
     public string? IssuedBy { get; set; }
     public int? EducationTypeId { get; set; }
     public string? Institution { get; set; }
+
+    // The scan of the document: all four are filled in or none of them.
+    public string? FileName { get; set; }
+    public string? ContentType { get; set; }
+    public int? Size { get; set; }
+
+    [AuditMasked]
+    public byte[]? Content { get; set; }
 
     public EducationType? EducationType { get; set; }
     public Student Student { get; set; } = null!;

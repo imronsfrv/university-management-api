@@ -47,6 +47,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Semester> Semesters => Set<Semester>();
     public DbSet<Specialty> Specialties => Set<Specialty>();
     public DbSet<StudentDocument> StudentDocuments => Set<StudentDocument>();
+    public DbSet<StudentMovement> StudentMovements => Set<StudentMovement>();
     public DbSet<StudentParent> StudentParents => Set<StudentParent>();
     public DbSet<StudentStatus> StudentStatuses => Set<StudentStatus>();
     public DbSet<Student> Students => Set<Student>();

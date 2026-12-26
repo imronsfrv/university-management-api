@@ -36,6 +36,10 @@ public static class ErrorKeys
     public const string RelatedNotFound = "related_not_found";
     public const string ControlFormInUse = "control_form_in_use";
 
+    public const string OtherFaculty = "other_faculty";
+    public const string MovementNotAllowed = "movement_not_allowed";
+    public const string StudentHasHistory = "student_has_history";
+
     public static string ForStatus(int? status) => status switch
     {
         400 => BadRequest,

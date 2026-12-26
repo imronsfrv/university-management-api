@@ -12,6 +12,7 @@ builder.Services.AddAuth(builder.Configuration);
 builder.Services.AddUserManagement();
 builder.Services.AddDictionaries();
 builder.Services.AddStructure();
+builder.Services.AddStudents();
 builder.Services.AddInformation();
 builder.Services.AddAuditViewing(builder.Configuration);
 builder.Services.AddHostedService<AdminBootstrapper>();

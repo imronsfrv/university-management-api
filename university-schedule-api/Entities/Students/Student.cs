@@ -4,6 +4,7 @@ using university_schedule_api.Entities.Common;
 using university_schedule_api.Entities.Dictionaries;
 using university_schedule_api.Entities.Grading;
 using university_schedule_api.Entities.Schedule;
+using university_schedule_api.Enums;
 
 namespace university_schedule_api.Entities.Students;
 
@@ -13,9 +14,10 @@ public class Student : BaseEntity
     public string FirstName { get; set; } = null!;
     public string? MiddleName { get; set; }
     public DateOnly BirthDate { get; set; }
-    public string Gender { get; set; } = null!;
+    public Gender Gender { get; set; }
     public int? NationalityId { get; set; }
     public int? BirthCountryId { get; set; }
+    public int? CitizenshipCountryId { get; set; }
     public string? Region { get; set; }
     public string? City { get; set; }
     public string? District { get; set; }
@@ -35,16 +37,17 @@ public class Student : BaseEntity
     public bool? HasDisability { get; set; }
     public string? MaritalStatus { get; set; }
     public short ChildrenCount { get; set; }
-    public string? StudyForm { get; set; }
     public int StatusId { get; set; }
 
     public Nationality? Nationality { get; set; }
     public StudentStatus Status { get; set; } = null!;
     public Country? BirthCountry { get; set; }
+    public Country? CitizenshipCountry { get; set; }
     public ICollection<StudentDocument> StudentDocuments { get; } = [];
     public ICollection<Grade> Grades { get; } = [];
     public User? User { get; set; }
     public ICollection<Attendance> Attendances { get; } = [];
     public ICollection<StudentParent> StudentParents { get; } = [];
     public ICollection<Enrollment> Enrollments { get; } = [];
+    public ICollection<StudentMovement> Movements { get; } = [];
 }
