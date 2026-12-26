@@ -28,7 +28,7 @@ Auth:
 
 # Where the days of the audit log filters begin, such as Asia/Dushanbe.
 Audit:
-  TimeZone: UTC
+  TimeZone: Asia/Dushanbe
 
 Cors:
   AllowedOrigins: []

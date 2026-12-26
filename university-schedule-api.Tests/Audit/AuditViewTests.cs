@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using university_schedule_api.DTOs.Access;
 using university_schedule_api.Entities.Access;
 using university_schedule_api.Tests.Infrastructure;
@@ -57,6 +58,30 @@ public class AuditViewTests(TestDatabase database) : IAsyncLifetime
         var byId = await _client.GetFromJsonAsync<JsonElement>($"/api/v1/Audit/{item.GetProperty("id")}");
         Assert.Equal(item.GetRawText(), byId.GetRawText());
     }
+
+    [Fact]
+    public async Task A_filter_shows_only_the_matching_objects_and_by_id_the_whole_save()
+    {
+        int teacher;
+        await using (var context = database.CreateContext())
+        {
+            teacher = await context.Roles.Where(r => r.Name == "Teacher").Select(r => r.Id).SingleAsync();
+        }
+
+        var created = await ResponseAssert.OkAsync<UserDto>(await _client.PostAsJsonAsync(
+            "/api/v1/users", new CreateUserRequest(
+                Guid.NewGuid().ToString("N")[..16], TestUsers.Password, "С ролью",
+                Roles: [new RoleAssignment(teacher)])));
+
+        var item = Assert.Single(await ItemsAsync($"targetUserId={created.Id}&entityName=UserRole"));
+        var whole = await _client.GetFromJsonAsync<JsonElement>($"/api/v1/Audit/{item.GetProperty("id")}");
+
+        Assert.Equal(["UserRole"], Names(item));
+        Assert.Equal(["User", "UserRole"], Names(whole).Order(StringComparer.Ordinal));
+    }
+
+    private static IEnumerable<string?> Names(JsonElement item) =>
+        item.GetProperty("logEntries").EnumerateArray().Select(e => e.GetProperty("entityName").GetString()).ToList();
 
     [Fact]
     public async Task Dates_limit_the_list()

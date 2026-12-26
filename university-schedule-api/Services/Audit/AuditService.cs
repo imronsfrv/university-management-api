@@ -19,16 +19,22 @@ public class AuditService(AppDbContext db, IOptions<AuditOptions> options, TimeP
     public async Task<PagedResult<AuditDto>> GetPageAsync(AuditQuery query, CancellationToken cancellationToken)
     {
         var logs = Filter(db.AuditLogs.AsNoTracking(), query);
+        var matches = EntryFilter(query);
+        if (matches is not null)
+        {
+            logs = logs.Where(l => l.Entries.AsQueryable().Any(matches));
+        }
+
         // The ids grow with time, so they order the log and use its primary key.
         var ordered = query.Descending ? logs.OrderByDescending(l => l.Id) : logs.OrderBy(l => l.Id);
-        var page = await ordered.ToPagedResultAsync(query, Projection, cancellationToken);
+        var page = await ordered.ToPagedResultAsync(query, Projection(matches ?? (e => true)), cancellationToken);
 
         return new PagedResult<AuditDto>(
             page.Items.Select(ToDto).ToList(), page.Page, page.PageSize, page.TotalCount);
     }
 
     public async Task<AuditDto> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-        ToDto(await db.AuditLogs.AsNoTracking().Where(l => l.Id == id).Select(Projection)
+        ToDto(await db.AuditLogs.AsNoTracking().Where(l => l.Id == id).Select(Projection(e => true))
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw AppException.NotFound());
 
@@ -51,42 +57,45 @@ public class AuditService(AppDbContext db, IOptions<AuditOptions> options, TimeP
             logs = logs.Where(l => l.CreatedAt < before);
         }
 
-        return FilterByEntry(logs, query);
+        return logs;
     }
 
-    /// <summary>The filters about objects must all match one and the same object of the save.</summary>
-    private static IQueryable<AuditLog> FilterByEntry(IQueryable<AuditLog> logs, AuditQuery query)
+    /// <summary>
+    /// The filters about objects, which must all match one and the same object; null without them.
+    /// A save is listed if it has such an object, and only those objects are shown in it.
+    /// </summary>
+    private static Expression<Func<AuditLogEntry, bool>>? EntryFilter(AuditQuery query)
     {
         var target = query.TargetUserId;
         var operation = (AuditOperation?)query.OperationId;
         var name = string.IsNullOrWhiteSpace(query.EntityName) ? null : query.EntityName;
         var entityId = query.EntityId;
-        if (target is null && operation is null && name is null && entityId is null)
+        if (target is null && query.OperationId is null && name is null && entityId is null)
         {
-            return logs;
+            return null;
         }
 
         // A number outside of the operations matches nothing, not a truncated one.
-        if (query.OperationId is { } number && (number < byte.MinValue || number > byte.MaxValue))
+        if (query.OperationId is < byte.MinValue or > byte.MaxValue)
         {
-            return logs.Where(l => false);
+            return e => false;
         }
 
-        return logs.Where(l => l.Entries.Any(e =>
-            (target == null || e.TargetUserId == target)
+        return e => (target == null || e.TargetUserId == target)
             && (operation == null || e.Operation == operation)
             && (name == null || e.EntityName == name)
-            && (entityId == null || e.EntityId == entityId)));
+            && (entityId == null || e.EntityId == entityId);
     }
 
-    private static readonly Expression<Func<AuditLog, Row>> Projection = l => new Row(
-        l.Id,
-        l.UserId,
-        l.IpAddress,
-        l.CreatedAt,
-        l.Entries.OrderBy(e => e.Id)
-            .Select(e => new EntryRow(e.Operation, e.EntityName, e.EntityId, e.Changes))
-            .ToList());
+    private static Expression<Func<AuditLog, Row>> Projection(Expression<Func<AuditLogEntry, bool>> shown) =>
+        l => new Row(
+            l.Id,
+            l.UserId,
+            l.IpAddress,
+            l.CreatedAt,
+            l.Entries.AsQueryable().Where(shown).OrderBy(e => e.Id)
+                .Select(e => new EntryRow(e.Operation, e.EntityName, e.EntityId, e.Changes))
+                .ToList());
 
     private static AuditDto ToDto(Row row) => new(
         row.Id,

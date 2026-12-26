@@ -3,7 +3,10 @@ using university_schedule_api.Enums;
 
 namespace university_schedule_api.DTOs.Audit;
 
-/// <summary>All filters are optional and add up. The newest come first.</summary>
+/// <summary>
+/// All filters are optional and add up. The newest come first. The filters about objects also limit
+/// <c>logEntries</c> to the matching ones.
+/// </summary>
 public class AuditQuery : PageRequest
 {
     public AuditQuery() => Descending = true;
