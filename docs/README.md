@@ -12,6 +12,7 @@ How the system works and why: the business rules in plain words and where they l
 | [Announcements, documents and bells](en/public-page.md) | [Объявления, документы и звонки](ru/public-page.md) |
 | [Students](en/students.md) | [Студенты](ru/students.md) |
 | [Teachers](en/teachers.md) | [Преподаватели](ru/teachers.md) |
+| [Curricula and load](en/curricula.md) | [Учебные планы и нагрузка](ru/curricula.md) |
 | [Schedule and held classes](en/schedule.md) | [Расписание и проведённые пары](ru/schedule.md) |
 
 - Endpoints with examples and errors are in the Bruno collection. Эндпоинты с примерами и ошибками описаны

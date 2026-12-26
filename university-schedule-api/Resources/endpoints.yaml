@@ -584,3 +584,103 @@ endpoints:
     Delete:
       en: Delete a document together with its scan
       ru: Удалить документ вместе со сканом
+
+  # curricula
+  AcademicYears:
+    GetPage:
+      en: List the academic years
+      ru: Учебные годы
+    GetById:
+      en: Get an academic year
+      ru: Один учебный год
+    Create:
+      en: Add an academic year; the years must not overlap
+      ru: Добавить учебный год; годы не должны пересекаться
+    Update:
+      en: Change an academic year; its semesters have to stay inside it
+      ru: Изменить учебный год; его семестры должны остаться внутри
+    Delete:
+      en: Delete an academic year without semesters
+      ru: Удалить учебный год без семестров
+  Semesters:
+    GetPage:
+      en: List the semesters of the academic years
+      ru: Семестры учебных лет
+    GetById:
+      en: Get a semester
+      ru: Один семестр
+    Create:
+      en: Add the first or the second semester of an academic year
+      ru: Добавить первый или второй семестр учебного года
+    Update:
+      en: Change a semester while its classes still fit
+      ru: Изменить семестр, пока его пары помещаются в даты
+    Delete:
+      en: Delete a semester without assigned teachers
+      ru: Удалить семестр, в котором не закреплены преподаватели
+  Curricula:
+    GetPage:
+      en: List the curricula; a student sees only that of their group
+      ru: Учебные планы; студент видит только план своей группы
+    GetById:
+      en: Get a curriculum
+      ru: Один учебный план
+    Create:
+      en: Add the curriculum of a specialty, admission year and form of study
+      ru: Добавить план для специальности, года поступления и формы обучения
+    Update:
+      en: Change a curriculum; once teachers are assigned only the name changes
+      ru: Изменить план; когда закреплены преподаватели, меняется только название
+    Delete:
+      en: Delete a curriculum with its items until teachers are assigned
+      ru: Удалить план с его предметами, пока не закреплены преподаватели
+  CurriculumItems:
+    GetPage:
+      en: List the subjects of curricula with their hours
+      ru: Предметы учебных планов с часами
+    GetById:
+      en: Get one subject of a curriculum
+      ru: Один предмет плана
+    Create:
+      en: Add a subject to a semester of a curriculum
+      ru: Добавить предмет в семестр плана
+    Update:
+      en: Change the hours, the control form or the coursework of a subject
+      ru: Изменить часы, форму контроля или курсовую у предмета
+    Delete:
+      en: Remove a subject from a curriculum until teachers are assigned
+      ru: Убрать предмет из плана, пока не закреплены преподаватели
+  LoadTypes:
+    GetLoadTypes:
+      en: List the kinds of hours with their names; for any signed-in user
+      ru: Виды часов и их названия; для любого вошедшего
+  TeachingAssignments:
+    GetPage:
+      en: List who teaches which group what; a teacher sees only their own
+      ru: Кто что ведёт у какой группы; преподаватель видит только своё
+    GetById:
+      en: Get an assignment of a teacher
+      ru: Одно закрепление преподавателя
+    Create:
+      en: Assign a teacher to one kind of hours of a group
+      ru: Закрепить за преподавателем один вид часов у группы
+    Update:
+      en: Change an assignment; a new teacher also takes over the future classes
+      ru: Изменить закрепление; новому преподавателю переходят и будущие пары
+    Delete:
+      en: Remove an assignment without a schedule and assessments
+      ru: Убрать закрепление без расписания и контрольных мероприятий
+  SubgroupStudents:
+    Get:
+      en: List the students of the group with their subgroups
+      ru: Студенты группы и их подгруппы
+    Save:
+      en: Set who is in this subgroup; for the dean's office of the group
+      ru: Задать состав подгруппы; для деканата этой группы
+    Split:
+      en: Split the group in halves by the alphabet; for the dean's office of the group
+      ru: Разделить группу пополам по алфавиту; для деканата этой группы
+  TeachingLoad:
+    GetPage:
+      en: Get the planned hours of teachers for a year or a semester; a teacher sees only their own
+      ru: Часы преподавателей по плану за год или семестр; преподаватель видит только свои
