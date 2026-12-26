@@ -153,3 +153,294 @@ endpoints:
     Delete:
       en: Remove the record that a class has been held, if there is no attendance
       ru: Снять отметку о проведении, если нет посещаемости
+
+  # structure
+  Faculties:
+    GetPage:
+      en: List the faculties
+      ru: Факультеты
+    GetById:
+      en: Get one faculty
+      ru: Один факультет
+    Create:
+      en: Add a faculty
+      ru: Добавить факультет
+    Update:
+      en: Change a faculty
+      ru: Изменить факультет
+    Delete:
+      en: Delete a faculty that is not in use
+      ru: Удалить факультет, который не используется
+
+  Departments:
+    GetPage:
+      en: List the departments, with a filter by faculty
+      ru: Кафедры с фильтром по факультету
+    GetById:
+      en: Get one department
+      ru: Одна кафедра
+    Create:
+      en: Add a department
+      ru: Добавить кафедру
+    Update:
+      en: Change a department or move it to another faculty
+      ru: Изменить кафедру или перенести на другой факультет
+    Delete:
+      en: Delete a department that is not in use
+      ru: Удалить кафедру, которая не используется
+
+  Specialties:
+    GetPage:
+      en: List the specialties, with filters
+      ru: Специальности с фильтрами
+    GetById:
+      en: Get one specialty
+      ru: Одна специальность
+    Create:
+      en: Add a specialty
+      ru: Добавить специальность
+    Update:
+      en: Change a specialty
+      ru: Изменить специальность
+    Delete:
+      en: Delete a specialty that is not in use
+      ru: Удалить специальность, которая не используется
+
+  Groups:
+    GetPage:
+      en: List the groups, with filters
+      ru: Группы с фильтрами
+    GetById:
+      en: Get one group
+      ru: Одна группа
+    Create:
+      en: Add a group
+      ru: Добавить группу
+    Update:
+      en: Change a group
+      ru: Изменить группу
+    Delete:
+      en: Delete a group that is not in use
+      ru: Удалить группу, которая не используется
+
+  StudyForms:
+    GetStudyForms:
+      en: List the forms of study with their names
+      ru: Формы обучения и их названия
+
+  Buildings:
+    GetPage:
+      en: List the buildings
+      ru: Корпуса
+    GetById:
+      en: Get one building
+      ru: Один корпус
+    Create:
+      en: Add a building
+      ru: Добавить корпус
+    Update:
+      en: Change a building
+      ru: Изменить корпус
+    Delete:
+      en: Delete a building that is not in use
+      ru: Удалить корпус, который не используется
+
+  Classrooms:
+    GetPage:
+      en: List the classrooms, with filters by building, type, floor and seats
+      ru: Аудитории с фильтрами по корпусу, типу, этажу и вместимости
+    GetById:
+      en: Get one classroom
+      ru: Одна аудитория
+    Create:
+      en: Add a classroom
+      ru: Добавить аудиторию
+    Update:
+      en: Change a classroom
+      ru: Изменить аудиторию
+    Delete:
+      en: Delete a classroom that is not in use
+      ru: Удалить аудиторию, которая не используется
+
+  # dictionaries
+  ClassroomTypes:
+    GetPage:
+      en: List the classroom types
+      ru: Типы аудиторий
+    GetById:
+      en: Get one classroom type
+      ru: Один тип аудитории
+    Create:
+      en: Add a classroom type
+      ru: Добавить тип аудитории
+    Update:
+      en: Change a classroom type
+      ru: Изменить тип аудитории
+    Delete:
+      en: Delete a classroom type that is not in use
+      ru: Удалить тип аудитории, который не используется
+
+  ControlForms:
+    GetPage:
+      en: List the control forms
+      ru: "Формы контроля: экзамен, зачёт и другие"
+    GetById:
+      en: Get one control form
+      ru: Одна форма контроля
+    Create:
+      en: Add a control form
+      ru: Добавить форму контроля
+    Update:
+      en: Change a control form
+      ru: Изменить форму контроля
+    Delete:
+      en: Delete a control form that is not in use
+      ru: Удалить форму контроля, которая не используется
+
+  Countries:
+    GetPage:
+      en: List the countries
+      ru: Страны
+    GetById:
+      en: Get one country
+      ru: Одна страна
+    Create:
+      en: Add a country
+      ru: Добавить страну
+    Update:
+      en: Change a country
+      ru: Изменить страну
+    Delete:
+      en: Delete a country that is not in use
+      ru: Удалить страну, которая не используется
+
+  EducationTypes:
+    GetPage:
+      en: List the levels of education
+      ru: Виды образования
+    GetById:
+      en: Get one level of education
+      ru: Один вид образования
+    Create:
+      en: Add a level of education
+      ru: Добавить вид образования
+    Update:
+      en: Change a level of education
+      ru: Изменить вид образования
+    Delete:
+      en: Delete a level of education that is not in use
+      ru: Удалить вид образования, который не используется
+
+  LessonTypes:
+    GetPage:
+      en: List the lesson types
+      ru: Виды занятий
+    GetById:
+      en: Get one lesson type
+      ru: Один вид занятий
+    Create:
+      en: Add a lesson type
+      ru: Добавить вид занятий
+    Update:
+      en: Change a lesson type
+      ru: Изменить вид занятий
+    Delete:
+      en: Delete a lesson type that the schedule does not need
+      ru: Удалить вид занятий, если он не нужен расписанию
+
+  Nationalities:
+    GetPage:
+      en: List the nationalities
+      ru: Национальности
+    GetById:
+      en: Get one nationality
+      ru: Одна национальность
+    Create:
+      en: Add a nationality
+      ru: Добавить национальность
+    Update:
+      en: Change a nationality
+      ru: Изменить национальность
+    Delete:
+      en: Delete a nationality that is not in use
+      ru: Удалить национальность, которая не используется
+
+  Positions:
+    GetPage:
+      en: List the positions of teachers
+      ru: Должности преподавателей
+    GetById:
+      en: Get one position of teachers
+      ru: Одна должность
+    Create:
+      en: Add a position of teachers
+      ru: Добавить должность
+    Update:
+      en: Change a position of teachers
+      ru: Изменить должность
+    Delete:
+      en: Delete a position of teachers that is not in use
+      ru: Удалить должность, которая не используется
+
+  StudentStatuses:
+    GetPage:
+      en: List the statuses of students; they are fixed
+      ru: Статусы студентов; список постоянный
+    GetById:
+      en: Get one status of students
+      ru: Один статус студентов
+
+  Subjects:
+    GetPage:
+      en: List the subjects
+      ru: Предметы
+    GetById:
+      en: Get one subject
+      ru: Один предмет
+    Create:
+      en: Add a subject
+      ru: Добавить предмет
+    Update:
+      en: Change a subject
+      ru: Изменить предмет
+    Delete:
+      en: Delete a subject that is not in use
+      ru: Удалить предмет, который не используется
+
+  # information
+  Announcements:
+    GetPage:
+      en: List the announcements, newest first
+      ru: Объявления, сначала новые
+    GetById:
+      en: Get one announcement
+      ru: Одно объявление
+    Create:
+      en: Add an announcement
+      ru: Опубликовать объявление
+    Update:
+      en: Change an announcement
+      ru: Изменить объявление
+    Delete:
+      en: Remove an announcement
+      ru: Убрать объявление
+
+  NormativeDocuments:
+    GetPage:
+      en: List the normative documents, newest first, without the files
+      ru: Нормативные документы, сначала новые, без самих файлов
+    GetById:
+      en: Get the details of one document
+      ru: Сведения об одном документе
+    Download:
+      en: Download the file of a document
+      ru: Скачать файл документа
+    Create:
+      en: Publish a document with a file
+      ru: Опубликовать документ с файлом
+    Update:
+      en: Change a document; without a file the current one stays
+      ru: Изменить документ; без файла остаётся прежний
+    Delete:
+      en: Remove a document
+      ru: Убрать документ
