@@ -167,7 +167,8 @@ public class ScheduleEntryService(
         entity.Date = request.Date;
         entity.PairNumber = request.PairNumber;
         entity.ClassroomId = request.ClassroomId;
-        entity.TeacherId = request.TeacherId ?? 0; // the rules put the assigned teacher instead
+        // Without a teacher a pair keeps its own; the rules give a new one the assigned teacher.
+        entity.TeacherId = request.TeacherId ?? entity.TeacherId;
     }
 
     protected override async Task CheckAsync(ScheduleEntry entity, CancellationToken cancellationToken)

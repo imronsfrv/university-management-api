@@ -145,8 +145,16 @@ public class ScheduleTests(TestDatabase database) : ScheduleApiTest(database)
             await MoveAsync(office, entry, new ScheduleEntryRequest(lecture.Id, Day.AddDays(7), 2, room, substitute)),
             Json);
         var otherSubject = await MoveAsync(office, entry, new ScheduleEntryRequest(lab.Id, Day, 1, room));
+        var keptReplacement = await ResponseAssert.OkAsync<ScheduleEntryDto>(
+            await MoveAsync(office, entry, new ScheduleEntryRequest(lecture.Id, Day.AddDays(7), 3, room)), Json);
+        var returned = await ResponseAssert.OkAsync<ScheduleEntryDto>(
+            await MoveAsync(office, entry,
+                new ScheduleEntryRequest(lecture.Id, Day.AddDays(7), 3, room, lecture.TeacherId)),
+            Json);
 
         Assert.Equal((substitute, 4, (byte)2), (replaced.TeacherId, replaced.Week, replaced.PairNumber));
+        Assert.Equal(substitute, keptReplacement.TeacherId);
+        Assert.Equal(lecture.TeacherId, returned.TeacherId);
         await ResponseAssert.ProblemAsync(otherSubject, HttpStatusCode.BadRequest, "validation_failed");
     }
 

@@ -2,7 +2,8 @@ namespace university_schedule_api.DTOs.Schedule;
 
 /// <summary>
 /// The group, subgroup and lesson type are not sent: they follow from the assignment. Without
-/// <c>TeacherId</c> the assigned teacher gives the pair; another one replaces them.
+/// <c>TeacherId</c> a new pair goes to the assigned teacher and a changed one keeps its teacher;
+/// any other teacher replaces the assigned one.
 /// </summary>
 public record ScheduleEntryRequest(
     int TeachingAssignmentId,

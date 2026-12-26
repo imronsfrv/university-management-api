@@ -10,7 +10,7 @@ namespace university_schedule_api.Services.Schedule;
 
 /// <summary>
 /// What a pair takes from its teaching assignment: the group, the subgroup, the lesson type, the
-/// teacher unless another one replaces them, and the study week.
+/// teacher of a new pair unless another one is named, and the study week.
 /// </summary>
 public class ScheduleRules(AppDbContext db)
 {

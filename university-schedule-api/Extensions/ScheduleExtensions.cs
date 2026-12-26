@@ -13,6 +13,7 @@ public static class ScheduleExtensions
         services.AddScoped<ScheduleRules>();
         services.AddScoped<ScheduleConflicts>();
         services.AddScoped<LectureRows>();
+        services.AddScoped<ScheduleHandover>();
         services.AddScoped<ICrudService<ScheduleEntryDto, ScheduleEntryQuery, ScheduleEntryRequest>,
             ScheduleEntryService>();
         services.AddScoped<ICrudService<LessonDto, LessonQuery, LessonRequest>, LessonService>();

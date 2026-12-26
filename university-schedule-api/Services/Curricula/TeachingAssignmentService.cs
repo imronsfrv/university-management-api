@@ -9,6 +9,7 @@ using university_schedule_api.Errors;
 using university_schedule_api.Exceptions;
 using university_schedule_api.Services.Access.Permissions;
 using university_schedule_api.Services.Common;
+using university_schedule_api.Services.Schedule;
 
 namespace university_schedule_api.Services.Curricula;
 
@@ -21,7 +22,8 @@ public class TeachingAssignmentService(
     IValidator<TeachingAssignmentRequest> validator,
     ICurrentAccess current,
     TeachingAssignmentRules rules,
-    LectureStreams streams)
+    LectureStreams streams,
+    ScheduleHandover handover)
     : ResourceService<TeachingAssignment, TeachingAssignmentDto, TeachingAssignmentQuery, TeachingAssignmentRequest>(
         db, validator, current)
 {
@@ -141,9 +143,11 @@ public class TeachingAssignmentService(
         await rules.ApplyAsync(entity, cancellationToken);
 
         var colleagues = await streams.MatchAsync(entity, cancellationToken);
-        if (colleagues.Count == 0)
+        // A new teacher takes over the upcoming pairs too.
+        var previousTeachers = colleagues.ToDictionary(a => a.Id, a => a.TeacherId);
+        if (entity.Id != 0 && Db.Entry(entity).Property(a => a.TeacherId) is { IsModified: true } teacher)
         {
-            return;
+            previousTeachers[entity.Id] = teacher.OriginalValue;
         }
 
         // A stream has one lecturer, so the change reaches the other groups; all of them must be covered.
@@ -156,6 +160,11 @@ public class TeachingAssignmentService(
         foreach (var colleague in colleagues)
         {
             colleague.TeacherId = entity.TeacherId;
+        }
+
+        if (previousTeachers.Count > 0)
+        {
+            await handover.ApplyAsync(previousTeachers, entity.TeacherId, cancellationToken);
         }
     }
 
