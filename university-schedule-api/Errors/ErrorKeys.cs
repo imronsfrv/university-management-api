@@ -45,6 +45,7 @@ public static class ErrorKeys
 
     public const string ScheduleConflict = "schedule_conflict";
     public const string LessonRecorded = "lesson_recorded";
+    public const string LessonHasAttendance = "lesson_has_attendance";
     public const string LessonTypeForSchedule = "lesson_type_for_schedule";
     public const string SemesterHasSchedule = "semester_has_schedule";
 

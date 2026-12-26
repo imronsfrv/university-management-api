@@ -46,6 +46,7 @@ public sealed class ApiHost : IAsyncDisposable
         builder.Services.AddTeachers();
         builder.Services.AddCurricula();
         builder.Services.AddSchedule();
+        builder.Services.AddAttendance();
         builder.Services.AddInformation();
         builder.Services.AddAuditViewing(builder.Configuration);
         builder.Services.AddControllers().AddApplicationPart(typeof(AuthController).Assembly);

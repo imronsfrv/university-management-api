@@ -25,6 +25,7 @@ public static class Menu
         (PermissionNames.AssignmentsRead, new MenuItemDto("teachingLoad", "Нагрузка преподавателей", Study)),
         (PermissionNames.ScheduleRead, new MenuItemDto("schedule", "Расписание занятий", Study)),
         (PermissionNames.LessonsRead, new MenuItemDto("lessons", "Проведённые занятия", Study)),
+        (PermissionNames.AttendanceRead, new MenuItemDto("attendance", "Посещаемость", Study)),
         (PermissionNames.StructureRead, new MenuItemDto("buildings", "Корпуса", Study)),
         (PermissionNames.StructureRead, new MenuItemDto("classrooms", "Аудитории", Study)),
 
