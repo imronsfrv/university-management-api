@@ -22,6 +22,86 @@ access:
 # Controller, then action.
 endpoints:
 
+  # access
+  Auth:
+    Login:
+      en: Sign in with a login and password and get a pair of tokens
+      ru: Войти по логину и паролю и получить пару токенов
+    Me:
+      en: Get the signed-in user, their permissions and menu
+      ru: Кто вошёл, его права и меню
+    Refresh:
+      en: Exchange a refresh token for a new pair; it works once
+      ru: Обменять токен обновления на новую пару; он работает один раз
+    Logout:
+      en: End this session
+      ru: Завершить этот сеанс
+    ChangePassword:
+      en: Change one's own password and end the other sessions
+      ru: Сменить свой пароль и завершить остальные сеансы
+
+  Users:
+    GetPage:
+      en: List the accounts, with filters
+      ru: Учётные записи с фильтрами
+    GetById:
+      en: Get one account, a deleted one too
+      ru: Одна учётная запись, в том числе удалённая
+    Create:
+      en: Create an account, with roles if needed
+      ru: Создать учётную запись, при необходимости сразу с ролями
+    Update:
+      en: Change an account, enable or disable it
+      ru: Изменить учётную запись, включить или отключить её
+    Delete:
+      en: Delete an account and end its sessions
+      ru: Удалить учётную запись и завершить её сеансы
+    ResetPassword:
+      en: Set a new password for a user who forgot the old one
+      ru: Задать новый пароль пользователю, который забыл старый
+    Unlock:
+      en: Open signing in again after too many wrong passwords
+      ru: Снова открыть вход, закрытый из-за неверных паролей
+    SetRoles:
+      en: Set the whole list of roles of a user
+      ru: Задать весь список ролей пользователя
+    SetPermissions:
+      en: Set the whole list of personal permissions, on top of the roles
+      ru: Задать весь список личных прав, сверх ролей
+
+  Roles:
+    GetPage:
+      en: List the roles with their permissions
+      ru: Роли и их права
+    GetById:
+      en: Get one role with its permissions
+      ru: Одна роль и её права
+
+  Permissions:
+    GetPage:
+      en: List all permissions and the scopes they may have
+      ru: Все права и области, с которыми их можно выдать
+    GetById:
+      en: Get one permission
+      ru: Одно право
+
+  # audit
+  Audit:
+    GetPage:
+      en: List who changed what and when, with filters
+      ru: Кто, когда и что изменил, с фильтрами
+    GetById:
+      en: Get one save with everything changed in it
+      ru: Одно сохранение со всем, что в нём изменилось
+
+  Helper:
+    GetOperationTypes:
+      en: List the operations of the audit log with their names and colors
+      ru: Операции журнала изменений, их названия и цвета
+    GetOperationType:
+      en: Get the name and color of one operation of the audit log
+      ru: Название и цвет одной операции журнала изменений
+
   # schedule
   Bells:
     GetPage:
