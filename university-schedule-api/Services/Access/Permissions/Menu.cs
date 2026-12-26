@@ -19,6 +19,7 @@ public static class Menu
         (PermissionNames.StructureRead, new MenuItemDto("specialties", "Специальности", Study)),
         (PermissionNames.GroupsRead, new MenuItemDto("groups", "Учебные группы", Study)),
         (PermissionNames.StudentsRead, new MenuItemDto("students", "Студенты", Study)),
+        (PermissionNames.TeachersRead, new MenuItemDto("teachers", "Преподаватели", Study)),
         (PermissionNames.StructureRead, new MenuItemDto("buildings", "Корпуса", Study)),
         (PermissionNames.StructureRead, new MenuItemDto("classrooms", "Аудитории", Study)),
 
@@ -29,6 +30,7 @@ public static class Menu
         (PermissionNames.DictionariesRead, new MenuItemDto("subjects", "Предметы", Dictionaries)),
         (PermissionNames.DictionariesRead, new MenuItemDto("countries", "Страны", Dictionaries)),
         (PermissionNames.DictionariesRead, new MenuItemDto("nationalities", "Национальности", Dictionaries)),
+        (PermissionNames.DictionariesRead, new MenuItemDto("positions", "Должности", Dictionaries)),
         (PermissionNames.DictionariesRead, new MenuItemDto("academicYears", "Учебные годы", Dictionaries)),
         (PermissionNames.DictionariesRead, new MenuItemDto("semesters", "Семестры", Dictionaries)),
 

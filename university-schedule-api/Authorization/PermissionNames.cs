@@ -23,6 +23,10 @@ public static class PermissionNames
     public const string StudentsSensitiveManage = "students.sensitive.manage";
     public const string StudentsPhotoRead = "students.photo.read";
     public const string StudentsPhotoManage = "students.photo.manage";
+    public const string TeachersRead = "teachers.read";
+    public const string TeachersManage = "teachers.manage";
+    public const string TeachersDocumentsRead = "teachers.documents.read";
+    public const string TeachersDocumentsManage = "teachers.documents.manage";
     public const string ScheduleManage = "schedule.manage";
     public const string AnnouncementsManage = "announcements.manage";
 
