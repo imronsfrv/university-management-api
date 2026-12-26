@@ -15,9 +15,10 @@ public class StudentConfiguration : BaseEntityConfiguration<Student>
         builder.Property(e => e.FirstName).HasColumnName("Имя").HasMaxLength(100);
         builder.Property(e => e.MiddleName).HasColumnName("Отчество").HasMaxLength(100);
         builder.Property(e => e.BirthDate).HasColumnName("ДатаРождения");
-        builder.Property(e => e.Gender).HasColumnName("Пол").HasMaxLength(10);
+        builder.Property(e => e.Gender).HasColumnName("Пол").HasMaxLength(10).HasConversion<string>();
         builder.Property(e => e.NationalityId).HasColumnName("КодНациональности");
         builder.Property(e => e.BirthCountryId).HasColumnName("КодСтраныРождения");
+        builder.Property(e => e.CitizenshipCountryId).HasColumnName("КодСтраныГражданства");
         builder.Property(e => e.Region).HasColumnName("Область").HasMaxLength(100);
         builder.Property(e => e.City).HasColumnName("Город").HasMaxLength(100);
         builder.Property(e => e.District).HasColumnName("Район").HasMaxLength(100);
@@ -36,7 +37,6 @@ public class StudentConfiguration : BaseEntityConfiguration<Student>
         builder.Property(e => e.HasDisability).HasColumnName("Инвалид");
         builder.Property(e => e.MaritalStatus).HasColumnName("СемейноеПоложение").HasMaxLength(50);
         builder.Property(e => e.ChildrenCount).HasColumnName("КоличествоДетей");
-        builder.Property(e => e.StudyForm).HasColumnName("ФормаОбучения").HasMaxLength(50);
         builder.Property(e => e.StatusId).HasColumnName("КодСтатуса");
 
         builder.HasOne(e => e.Nationality).WithMany(e => e.Students)
@@ -47,5 +47,8 @@ public class StudentConfiguration : BaseEntityConfiguration<Student>
 
         builder.HasOne(e => e.BirthCountry).WithMany(e => e.Students)
             .HasForeignKey(e => e.BirthCountryId);
+
+        builder.HasOne(e => e.CitizenshipCountry).WithMany(e => e.Citizens)
+            .HasForeignKey(e => e.CitizenshipCountryId);
     }
 }

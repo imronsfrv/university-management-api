@@ -20,4 +20,8 @@ public class Group : NamedEntity
     public ICollection<TeachingAssignment> TeachingAssignments { get; } = [];
     public ICollection<ScheduleEntry> ScheduleEntries { get; } = [];
     public ICollection<Enrollment> Enrollments { get; } = [];
+    public ICollection<StudentMovement> StudentMovements { get; } = [];
+
+    /// <summary>Orders that moved students out of this group.</summary>
+    public ICollection<StudentMovement> StudentMovementsFrom { get; } = [];
 }
