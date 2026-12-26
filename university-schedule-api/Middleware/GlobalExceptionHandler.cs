@@ -32,6 +32,7 @@ public class GlobalExceptionHandler(
     private ProblemDetails Map(Exception exception) => exception switch
     {
         ValidationException validation => problems.Validation(validation),
+        AppException { Fields: { } fields } app => problems.Create(app.StatusCode, app.Key, fields),
         AppException app => problems.Create(app.StatusCode, app.Key),
         DbUpdateConcurrencyException => problems.Create(StatusCodes.Status409Conflict, ErrorKeys.Concurrency),
         // 2601 and 2627 are unique constraint violations, 547 is a foreign key or check constraint.

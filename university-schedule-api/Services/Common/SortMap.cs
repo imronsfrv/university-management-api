@@ -29,6 +29,16 @@ public class SortMap<TEntity> where TEntity : class, IEntity
         return this;
     }
 
+    /// <summary>A sort by two fields, such as the date and then the pair.</summary>
+    public SortMap<TEntity> Add<TKey, TThen>(
+        string name, Expression<Func<TEntity, TKey>> field, Expression<Func<TEntity, TThen>> then)
+    {
+        _fields[name] = (query, descending) => descending
+            ? query.OrderByDescending(field).ThenByDescending(then)
+            : query.OrderBy(field).ThenBy(then);
+        return this;
+    }
+
     public IOrderedQueryable<TEntity> Apply(IQueryable<TEntity> query, PageRequest request)
     {
         var byDefault = string.IsNullOrWhiteSpace(request.SortBy);

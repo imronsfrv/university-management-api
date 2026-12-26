@@ -15,6 +15,7 @@ public static class DictionaryExtensions
         services.AddScoped(typeof(DictionaryService<>));
         services.AddScoped<ICrudService<ControlFormDto, PageRequest, ControlFormRequest>, ControlFormService>();
         services.AddScoped<StudentStatusService>();
+        services.AddScoped<LessonTypeService>();
         services.AddScoped<ICrudService<AcademicYearDto, PageRequest, AcademicYearRequest>, AcademicYearService>();
         services.AddScoped<ICrudService<SemesterDto, SemesterQuery, SemesterRequest>, SemesterService>();
 

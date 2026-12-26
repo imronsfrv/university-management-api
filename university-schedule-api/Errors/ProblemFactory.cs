@@ -27,6 +27,15 @@ public class ProblemFactory(ErrorMessages errors)
         return problem;
     }
 
+    /// <summary>An error of its own kind that also names the fields at fault.</summary>
+    public ValidationProblemDetails Create(int status, string key, IDictionary<string, string[]> fields)
+    {
+        var problem = new ValidationProblemDetails(fields) { Status = status, Detail = errors[key] };
+        problem.Extensions["code"] = key;
+        Complete(problem);
+        return problem;
+    }
+
     public ValidationProblemDetails Validation(ValidationException exception) => Validation(exception.Errors
         .GroupBy(e => JsonNamingPolicy.CamelCase.ConvertName(e.PropertyName))
         .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray()));
