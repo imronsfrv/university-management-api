@@ -1,0 +1,844 @@
+# Texts of the OpenAPI documents: en for /openapi/v1.json, ru for /openapi/v1-ru.json.
+# Only what an endpoint does, in one line. Examples and errors are described in the Bruno collection.
+
+# Who may call an endpoint. Which phrase to use follows from the attributes of the action.
+access:
+  anonymous:
+    en: "Access: everyone, without signing in."
+    ru: "Доступ: все, вход не нужен."
+  signed_in:
+    en: "Access: any signed-in user."
+    ru: "Доступ: любой вошедший пользователь."
+  permission:
+    en: "Access: permission {0} for the whole university."
+    ru: "Доступ: разрешение {0} на весь университет."
+  scoped_permission:
+    en: "Access: permission {0}. If it is given for a faculty or for one's own records, only those are available."
+    ru: "Доступ: разрешение {0}. Если оно выдано на факультет или на свои записи, доступны только они."
+  any_permission:
+    en: "Access: any of the permissions {0}. If they are given for a faculty or for one's own records, only those are available."
+    ru: "Доступ: любое из разрешений {0}. Если они выданы на факультет или на свои записи, доступны только они."
+
+# Controller, then action.
+endpoints:
+
+  # access
+  Auth:
+    Login:
+      en: Sign in with a login and password and get a pair of tokens
+      ru: Войти по логину и паролю и получить пару токенов
+    Me:
+      en: Get the signed-in user, their permissions and menu
+      ru: Кто вошёл, его права и меню
+    Refresh:
+      en: Exchange a refresh token for a new pair; it works once
+      ru: Обменять токен обновления на новую пару; он работает один раз
+    Logout:
+      en: End this session
+      ru: Завершить этот сеанс
+    ChangePassword:
+      en: Change one's own password and end the other sessions
+      ru: Сменить свой пароль и завершить остальные сеансы
+
+  Users:
+    GetPage:
+      en: List the accounts, with filters
+      ru: Учётные записи с фильтрами
+    GetById:
+      en: Get one account, a deleted one too
+      ru: Одна учётная запись, в том числе удалённая
+    Create:
+      en: Create an account, with roles if needed
+      ru: Создать учётную запись, при необходимости сразу с ролями
+    Update:
+      en: Change an account, enable or disable it
+      ru: Изменить учётную запись, включить или отключить её
+    Delete:
+      en: Delete an account and end its sessions
+      ru: Удалить учётную запись и завершить её сеансы
+    ResetPassword:
+      en: Set a new password for a user who forgot the old one
+      ru: Задать новый пароль пользователю, который забыл старый
+    Unlock:
+      en: Open signing in again after too many wrong passwords
+      ru: Снова открыть вход, закрытый из-за неверных паролей
+    SetRoles:
+      en: Set the whole list of roles of a user
+      ru: Задать весь список ролей пользователя
+    SetPermissions:
+      en: Set the whole list of personal permissions, on top of the roles
+      ru: Задать весь список личных прав, сверх ролей
+
+  Roles:
+    GetPage:
+      en: List the roles with their permissions
+      ru: Роли и их права
+    GetById:
+      en: Get one role with its permissions
+      ru: Одна роль и её права
+
+  Permissions:
+    GetPage:
+      en: List all permissions and the scopes they may have
+      ru: Все права и области, с которыми их можно выдать
+    GetById:
+      en: Get one permission
+      ru: Одно право
+
+  # audit
+  Audit:
+    GetPage:
+      en: List who changed what and when, with filters
+      ru: Кто, когда и что изменил, с фильтрами
+    GetById:
+      en: Get one save with everything changed in it
+      ru: Одно сохранение со всем, что в нём изменилось
+
+  Helper:
+    GetOperationTypes:
+      en: List the operations of the audit log with their names and colors
+      ru: Операции журнала изменений, их названия и цвета
+    GetOperationType:
+      en: Get the name and color of one operation of the audit log
+      ru: Название и цвет одной операции журнала изменений
+
+  # schedule
+  Bells:
+    GetPage:
+      en: List the bell schedule
+      ru: Расписание звонков
+    GetById:
+      en: Get the times of one pair
+      ru: Время одной пары
+    Create:
+      en: Add a pair to the bell schedule
+      ru: Добавить пару в расписание звонков
+    Update:
+      en: Change the number or the times of a pair
+      ru: Изменить номер или время пары
+    Delete:
+      en: Remove a pair from the bell schedule
+      ru: Убрать пару из расписания звонков
+
+  ScheduleEntries:
+    GetPage:
+      en: List the classes of the schedule, with filters
+      ru: Пары расписания с фильтрами
+    GetById:
+      en: Get one class of the schedule
+      ru: Одна пара расписания
+    Create:
+      en: Put a class into the schedule; a stream lecture is added for all its groups
+      ru: Поставить пару в расписание; лекция потока ставится сразу всем его группам
+    Update:
+      en: Move a class, or replace its teacher or classroom
+      ru: Перенести пару, заменить преподавателя или аудиторию
+    Delete:
+      en: Remove a class that has not been held; a stream lecture is removed for all its groups
+      ru: Убрать непроведённую пару; лекция потока убирается сразу у всех его групп
+
+  Lessons:
+    GetPage:
+      en: List the classes that have been held, with filters
+      ru: Проведённые пары с фильтрами
+    GetById:
+      en: Get one held class
+      ru: Одна проведённая пара
+    Create:
+      en: Record that a class has been held
+      ru: Отметить пару как проведённую
+    Update:
+      en: Change the topic of a held class
+      ru: Изменить тему проведённой пары
+    Delete:
+      en: Remove the record that a class has been held, if there is no attendance
+      ru: Снять отметку о проведении, если нет посещаемости
+
+  # structure
+  Faculties:
+    GetPage:
+      en: List the faculties
+      ru: Факультеты
+    GetById:
+      en: Get one faculty
+      ru: Один факультет
+    Create:
+      en: Add a faculty
+      ru: Добавить факультет
+    Update:
+      en: Change a faculty
+      ru: Изменить факультет
+    Delete:
+      en: Delete a faculty that is not in use
+      ru: Удалить факультет, который не используется
+
+  Departments:
+    GetPage:
+      en: List the departments, with a filter by faculty
+      ru: Кафедры с фильтром по факультету
+    GetById:
+      en: Get one department
+      ru: Одна кафедра
+    Create:
+      en: Add a department
+      ru: Добавить кафедру
+    Update:
+      en: Change a department or move it to another faculty
+      ru: Изменить кафедру или перенести на другой факультет
+    Delete:
+      en: Delete a department that is not in use
+      ru: Удалить кафедру, которая не используется
+
+  Specialties:
+    GetPage:
+      en: List the specialties, with filters
+      ru: Специальности с фильтрами
+    GetById:
+      en: Get one specialty
+      ru: Одна специальность
+    Create:
+      en: Add a specialty
+      ru: Добавить специальность
+    Update:
+      en: Change a specialty
+      ru: Изменить специальность
+    Delete:
+      en: Delete a specialty that is not in use
+      ru: Удалить специальность, которая не используется
+
+  Groups:
+    GetPage:
+      en: List the groups, with filters
+      ru: Группы с фильтрами
+    GetById:
+      en: Get one group
+      ru: Одна группа
+    Create:
+      en: Add a group
+      ru: Добавить группу
+    Update:
+      en: Change a group
+      ru: Изменить группу
+    Delete:
+      en: Delete a group that is not in use
+      ru: Удалить группу, которая не используется
+
+  StudyForms:
+    GetStudyForms:
+      en: List the forms of study with their names
+      ru: Формы обучения и их названия
+
+  Buildings:
+    GetPage:
+      en: List the buildings
+      ru: Корпуса
+    GetById:
+      en: Get one building
+      ru: Один корпус
+    Create:
+      en: Add a building
+      ru: Добавить корпус
+    Update:
+      en: Change a building
+      ru: Изменить корпус
+    Delete:
+      en: Delete a building that is not in use
+      ru: Удалить корпус, который не используется
+
+  Classrooms:
+    GetPage:
+      en: List the classrooms, with filters by building, type, floor and seats
+      ru: Аудитории с фильтрами по корпусу, типу, этажу и вместимости
+    GetById:
+      en: Get one classroom
+      ru: Одна аудитория
+    Create:
+      en: Add a classroom
+      ru: Добавить аудиторию
+    Update:
+      en: Change a classroom
+      ru: Изменить аудиторию
+    Delete:
+      en: Delete a classroom that is not in use
+      ru: Удалить аудиторию, которая не используется
+
+  # dictionaries
+  ClassroomTypes:
+    GetPage:
+      en: List the classroom types
+      ru: Типы аудиторий
+    GetById:
+      en: Get one classroom type
+      ru: Один тип аудитории
+    Create:
+      en: Add a classroom type
+      ru: Добавить тип аудитории
+    Update:
+      en: Change a classroom type
+      ru: Изменить тип аудитории
+    Delete:
+      en: Delete a classroom type that is not in use
+      ru: Удалить тип аудитории, который не используется
+
+  ControlForms:
+    GetPage:
+      en: List the control forms
+      ru: "Формы контроля: экзамен, зачёт и другие"
+    GetById:
+      en: Get one control form
+      ru: Одна форма контроля
+    Create:
+      en: Add a control form
+      ru: Добавить форму контроля
+    Update:
+      en: Change a control form
+      ru: Изменить форму контроля
+    Delete:
+      en: Delete a control form that is not in use
+      ru: Удалить форму контроля, которая не используется
+
+  Countries:
+    GetPage:
+      en: List the countries
+      ru: Страны
+    GetById:
+      en: Get one country
+      ru: Одна страна
+    Create:
+      en: Add a country
+      ru: Добавить страну
+    Update:
+      en: Change a country
+      ru: Изменить страну
+    Delete:
+      en: Delete a country that is not in use
+      ru: Удалить страну, которая не используется
+
+  EducationTypes:
+    GetPage:
+      en: List the levels of education
+      ru: Виды образования
+    GetById:
+      en: Get one level of education
+      ru: Один вид образования
+    Create:
+      en: Add a level of education
+      ru: Добавить вид образования
+    Update:
+      en: Change a level of education
+      ru: Изменить вид образования
+    Delete:
+      en: Delete a level of education that is not in use
+      ru: Удалить вид образования, который не используется
+
+  LessonTypes:
+    GetPage:
+      en: List the lesson types
+      ru: Виды занятий
+    GetById:
+      en: Get one lesson type
+      ru: Один вид занятий
+    Create:
+      en: Add a lesson type
+      ru: Добавить вид занятий
+    Update:
+      en: Change a lesson type
+      ru: Изменить вид занятий
+    Delete:
+      en: Delete a lesson type that the schedule does not need
+      ru: Удалить вид занятий, если он не нужен расписанию
+
+  Nationalities:
+    GetPage:
+      en: List the nationalities
+      ru: Национальности
+    GetById:
+      en: Get one nationality
+      ru: Одна национальность
+    Create:
+      en: Add a nationality
+      ru: Добавить национальность
+    Update:
+      en: Change a nationality
+      ru: Изменить национальность
+    Delete:
+      en: Delete a nationality that is not in use
+      ru: Удалить национальность, которая не используется
+
+  Positions:
+    GetPage:
+      en: List the positions of teachers
+      ru: Должности преподавателей
+    GetById:
+      en: Get one position of teachers
+      ru: Одна должность
+    Create:
+      en: Add a position of teachers
+      ru: Добавить должность
+    Update:
+      en: Change a position of teachers
+      ru: Изменить должность
+    Delete:
+      en: Delete a position of teachers that is not in use
+      ru: Удалить должность, которая не используется
+
+  StudentStatuses:
+    GetPage:
+      en: List the statuses of students; they are fixed
+      ru: Статусы студентов; список постоянный
+    GetById:
+      en: Get one status of students
+      ru: Один статус студентов
+
+  Subjects:
+    GetPage:
+      en: List the subjects
+      ru: Предметы
+    GetById:
+      en: Get one subject
+      ru: Один предмет
+    Create:
+      en: Add a subject
+      ru: Добавить предмет
+    Update:
+      en: Change a subject
+      ru: Изменить предмет
+    Delete:
+      en: Delete a subject that is not in use
+      ru: Удалить предмет, который не используется
+
+  # information
+  Announcements:
+    GetPage:
+      en: List the announcements, newest first
+      ru: Объявления, сначала новые
+    GetById:
+      en: Get one announcement
+      ru: Одно объявление
+    Create:
+      en: Add an announcement
+      ru: Опубликовать объявление
+    Update:
+      en: Change an announcement
+      ru: Изменить объявление
+    Delete:
+      en: Remove an announcement
+      ru: Убрать объявление
+
+  NormativeDocuments:
+    GetPage:
+      en: List the normative documents, newest first, without the files
+      ru: Нормативные документы, сначала новые, без самих файлов
+    GetById:
+      en: Get the details of one document
+      ru: Сведения об одном документе
+    Download:
+      en: Download the file of a document
+      ru: Скачать файл документа
+    Create:
+      en: Publish a document with a file
+      ru: Опубликовать документ с файлом
+    Update:
+      en: Change a document; without a file the current one stays
+      ru: Изменить документ; без файла остаётся прежний
+    Delete:
+      en: Remove a document
+      ru: Убрать документ
+
+  # students
+  Students:
+    GetPage:
+      en: List the short cards of students, with filters
+      ru: Краткие карточки студентов с фильтрами
+    GetById:
+      en: Get the card of a student and what of it is open to the caller
+      ru: Карточка студента и что в ней открыто вызывающему
+    Register:
+      en: Register a student together with an enrollment order
+      ru: Внести студента вместе с приказом о зачислении
+    Update:
+      en: Change the personal data; the group and status change only by orders
+      ru: Изменить личные данные; группу и статус меняют только приказы
+    Delete:
+      en: Delete a student entered by mistake
+      ru: Удалить студента, внесённого по ошибке
+
+  StudentPhoto:
+    Get:
+      en: Get the photo of a student
+      ru: Фото студента
+    Set:
+      en: Upload or replace the photo of a student
+      ru: Загрузить или заменить фото студента
+    Delete:
+      en: Remove the photo of a student
+      ru: Убрать фото студента
+
+  StudentSensitive:
+    Get:
+      en: Get the sensitive data of a student, orphanhood and disability
+      ru: Особые сведения о студенте, сиротство и инвалидность
+    Update:
+      en: Change the sensitive data of a student
+      ru: Изменить особые сведения о студенте
+
+  StudentOptions:
+    GetGenders:
+      en: List the genders with their names
+      ru: Варианты пола и их названия
+    GetMovementTypes:
+      en: List the kinds of orders about students with their names
+      ru: Виды приказов о студентах и их названия
+
+  StudentMovements:
+    GetPage:
+      en: List the orders about students, newest first
+      ru: Приказы о студентах, сначала новые
+    GetById:
+      en: Get one order
+      ru: Один приказ
+    Create:
+      en: Enter an order; it changes the group and status of the student at once
+      ru: Внести приказ; он сразу меняет группу и статус студента
+    Correct:
+      en: Correct the number or reason of an order
+      ru: Исправить номер или причину приказа
+
+  StudentParents:
+    GetPage:
+      en: List the parents of students
+      ru: Родители студентов
+    GetById:
+      en: Get one parent
+      ru: Один родитель
+    Create:
+      en: Add a parent to a student
+      ru: Добавить студенту родителя
+    Update:
+      en: Change a parent
+      ru: Изменить данные родителя
+    Delete:
+      en: Delete a parent
+      ru: Удалить родителя
+
+  StudentDocuments:
+    GetPage:
+      en: List the documents of students, without the scans
+      ru: Документы студентов без самих сканов
+    GetById:
+      en: Get one document of a student
+      ru: Один документ студента
+    Download:
+      en: Download the scan of a document
+      ru: Скачать скан документа
+    Create:
+      en: Add a document to a student, with a scan if there is one
+      ru: Добавить студенту документ, можно со сканом
+    Update:
+      en: Change a document; without a file the current scan stays
+      ru: Изменить документ; без файла остаётся прежний скан
+    DeleteFile:
+      en: Remove only the scan, the document stays
+      ru: Убрать только скан, документ останется
+    Delete:
+      en: Delete a document together with its scan
+      ru: Удалить документ вместе со сканом
+
+  # teachers
+  Teachers:
+    GetPage:
+      en: List the work cards of teachers, with filters
+      ru: Рабочие карточки преподавателей с фильтрами
+    GetById:
+      en: Get the card of a teacher; personal data only for the teacher and those who keep the cards
+      ru: Карточка преподавателя; личные данные только ему самому и тем, кто ведёт карточки
+    Create:
+      en: Add a teacher
+      ru: Добавить преподавателя
+    Update:
+      en: Change the card of a teacher
+      ru: Изменить карточку преподавателя
+    Delete:
+      en: Delete a teacher entered by mistake
+      ru: Удалить преподавателя, внесённого по ошибке
+
+  TeacherDocuments:
+    GetPage:
+      en: List the documents of teachers, without the scans
+      ru: Документы преподавателей без самих сканов
+    GetById:
+      en: Get one document of a teacher
+      ru: Один документ преподавателя
+    Download:
+      en: Download the scan of a document
+      ru: Скачать скан документа
+    Create:
+      en: Add a document to a teacher, with a scan if there is one
+      ru: Добавить преподавателю документ, можно со сканом
+    Update:
+      en: Change a document; without a file the current scan stays
+      ru: Изменить документ; без файла остаётся прежний скан
+    DeleteFile:
+      en: Remove only the scan, the document stays
+      ru: Убрать только скан, документ останется
+    Delete:
+      en: Delete a document together with its scan
+      ru: Удалить документ вместе со сканом
+
+  # curricula
+  AcademicYears:
+    GetPage:
+      en: List the academic years
+      ru: Учебные годы
+    GetById:
+      en: Get an academic year
+      ru: Один учебный год
+    Create:
+      en: Add an academic year; the years must not overlap
+      ru: Добавить учебный год; годы не должны пересекаться
+    Update:
+      en: Change an academic year; its semesters have to stay inside it
+      ru: Изменить учебный год; его семестры должны остаться внутри
+    Delete:
+      en: Delete an academic year without semesters
+      ru: Удалить учебный год без семестров
+  Semesters:
+    GetPage:
+      en: List the semesters of the academic years
+      ru: Семестры учебных лет
+    GetById:
+      en: Get a semester
+      ru: Один семестр
+    Create:
+      en: Add the first or the second semester of an academic year
+      ru: Добавить первый или второй семестр учебного года
+    Update:
+      en: Change a semester while its classes still fit
+      ru: Изменить семестр, пока его пары помещаются в даты
+    Delete:
+      en: Delete a semester without assigned teachers
+      ru: Удалить семестр, в котором не закреплены преподаватели
+  Curricula:
+    GetPage:
+      en: List the curricula; a student sees only that of their group
+      ru: Учебные планы; студент видит только план своей группы
+    GetById:
+      en: Get a curriculum
+      ru: Один учебный план
+    Create:
+      en: Add the curriculum of a specialty, admission year and form of study
+      ru: Добавить план для специальности, года поступления и формы обучения
+    Update:
+      en: Change a curriculum; once teachers are assigned only the name changes
+      ru: Изменить план; когда закреплены преподаватели, меняется только название
+    Delete:
+      en: Delete a curriculum with its items until teachers are assigned
+      ru: Удалить план с его предметами, пока не закреплены преподаватели
+  CurriculumItems:
+    GetPage:
+      en: List the subjects of curricula with their hours
+      ru: Предметы учебных планов с часами
+    GetById:
+      en: Get one subject of a curriculum
+      ru: Один предмет плана
+    Create:
+      en: Add a subject to a semester of a curriculum
+      ru: Добавить предмет в семестр плана
+    Update:
+      en: Change the hours, the control form or the coursework of a subject
+      ru: Изменить часы, форму контроля или курсовую у предмета
+    Delete:
+      en: Remove a subject from a curriculum until teachers are assigned
+      ru: Убрать предмет из плана, пока не закреплены преподаватели
+  LoadTypes:
+    GetLoadTypes:
+      en: List the kinds of hours with their names; for any signed-in user
+      ru: Виды часов и их названия; для любого вошедшего
+  TeachingAssignments:
+    GetPage:
+      en: List who teaches which group what; a teacher sees only their own
+      ru: Кто что ведёт у какой группы; преподаватель видит только своё
+    GetById:
+      en: Get an assignment of a teacher
+      ru: Одно закрепление преподавателя
+    Create:
+      en: Assign a teacher to one kind of hours of a group
+      ru: Закрепить за преподавателем один вид часов у группы
+    Update:
+      en: Change an assignment; a new teacher also takes over the future classes
+      ru: Изменить закрепление; новому преподавателю переходят и будущие пары
+    Delete:
+      en: Remove an assignment without a schedule and assessments
+      ru: Убрать закрепление без расписания и контрольных мероприятий
+  SubgroupStudents:
+    Get:
+      en: List the students of the group with their subgroups
+      ru: Студенты группы и их подгруппы
+    Save:
+      en: Set who is in this subgroup; for the dean's office of the group
+      ru: Задать состав подгруппы; для деканата этой группы
+    Split:
+      en: Split the group in halves by the alphabet; for the dean's office of the group
+      ru: Разделить группу пополам по алфавиту; для деканата этой группы
+  TeachingLoad:
+    GetPage:
+      en: Get the planned hours of teachers for a year or a semester; a teacher sees only their own
+      ru: Часы преподавателей по плану за год или семестр; преподаватель видит только свои
+
+  # attendance
+  Attendance:
+    GetPage:
+      en: List the marks one by one; a student sees only their own
+      ru: Отметки по одной; студент видит только свои
+    GetById:
+      en: Get one mark
+      ru: Одна отметка
+    Statuses:
+      en: List the possible marks with their names; for any signed-in user
+      ru: Возможные отметки и их названия; для любого вошедшего
+  LessonAttendance:
+    Get:
+      en: Get the journal of a held class; not for students
+      ru: Журнал проведённой пары; не для студентов
+    Save:
+      en: Mark students in the journal; for the teacher who gave the class and the dean's office
+      ru: Отметить студентов в журнале; для преподавателя, который провёл пару, и деканата
+  AttendanceStatistics:
+    Students:
+      en: Get the attendance by student in percent; a student sees only their own
+      ru: Посещаемость по студентам в процентах; студент видит только свою
+    Groups:
+      en: Get the attendance by group in percent; empty for a student
+      ru: Посещаемость по группам в процентах; для студента пусто
+    Subjects:
+      en: Get the attendance by subject in percent
+      ru: Посещаемость по предметам в процентах
+
+  # grading
+  Assessments:
+    GetPage:
+      en: List the assessments, with filters; not for students
+      ru: Контрольные мероприятия с фильтрами; не для студентов
+    GetById:
+      en: Get an assessment and what can be done with it
+      ru: Одно мероприятие и что с ним можно сделать
+    Create:
+      en: Create a current work, a module, an exam, a credit or a coursework
+      ru: Создать текущую работу, модуль, экзамен, зачёт или курсовую
+    Update:
+      en: Change an assessment; once there are grades only the name changes
+      ru: Изменить мероприятие; когда есть оценки, меняется только название
+    Delete:
+      en: Delete an assessment without grades
+      ru: Удалить мероприятие без оценок
+    Kinds:
+      en: List the kinds of assessments with their names; for any signed-in user
+      ru: Виды мероприятий и их названия; для любого вошедшего
+  AssessmentGrades:
+    Get:
+      en: Get the students of an assessment with their results; not for students
+      ru: Студенты мероприятия и их результаты; не для студентов
+    Save:
+      en: Give results to students; for the teachers of the subject
+      ru: Поставить результаты студентам; для преподавателей предмета
+  Statements:
+    Get:
+      en: Get everything the printed statement shows
+      ru: Всё, что печатается в ведомости
+    Export:
+      en: Download the statement as Excel, CSV or PDF
+      ru: Скачать ведомость в Excel, CSV или PDF
+    Close:
+      en: Close a statement when everybody has a result; the results do not change after that
+      ru: Закрыть ведомость, когда результат есть у всех; после этого он не меняется
+    Reopen:
+      en: Open a closed statement again; only for the administrator
+      ru: Снова открыть закрытую ведомость; только для администратора
+    Retake:
+      en: Set a retake for those who have not passed
+      ru: Назначить пересдачу для тех, кто не сдал
+  Grades:
+    GetPage:
+      en: List the grades one by one; a student sees only their own
+      ru: Оценки по одной; студент видит только свои
+    GetById:
+      en: Get one grade
+      ru: Одна оценка
+  GradeStatistics:
+    Students:
+      en: Get the average mark and the share of passes by student; a student sees only their own
+      ru: Средний балл и доля сданного по студентам; студент видит только свои
+    Groups:
+      en: Get the average mark and the share of passes by group; empty for a student
+      ru: Средний балл и доля сданного по группам; для студента пусто
+    Subjects:
+      en: Get the average mark and the share of passes by subject
+      ru: Средний балл и доля сданного по предметам
+  AcademicDebts:
+    GetPage:
+      en: List what students have not passed of their curriculum; a student sees only their own
+      ru: Что студенты не сдали из учебного плана; студент видит только свои долги
+
+  # reports
+  Reports:
+    Get:
+      en: List the reports the user may open
+      ru: Отчёты, которые пользователь может открыть
+  GradeReports:
+    GroupResults:
+      en: Compare the results of groups in one semester
+      ru: Успеваемость групп за один семестр
+    ExportGroupResults:
+      en: Download the results of groups as Excel, CSV or PDF
+      ru: Скачать успеваемость групп в Excel, CSV или PDF
+    GroupGrades:
+      en: Get the table of a group, students by subjects of a semester
+      ru: Сводная ведомость группы, студенты по предметам семестра
+    ExportGroupGrades:
+      en: Download the table of a group as Excel, CSV or PDF
+      ru: Скачать сводную ведомость группы в Excel, CSV или PDF
+  AttendanceReports:
+    Students:
+      en: Get the attendance of the students of a group for a period
+      ru: Посещаемость студентов группы за период
+    ExportStudents:
+      en: Download the attendance of the students of a group as Excel, CSV or PDF
+      ru: Скачать посещаемость студентов группы в Excel, CSV или PDF
+    Groups:
+      en: Get the attendance of groups for a period
+      ru: Посещаемость групп за период
+    ExportGroups:
+      en: Download the attendance of groups as Excel, CSV or PDF
+      ru: Скачать посещаемость групп в Excel, CSV или PDF
+  UniversityReports:
+    TeachingLoad:
+      en: Compare the planned hours of teachers with those given
+      ru: Часы преподавателей по плану и проведённые
+    ExportTeachingLoad:
+      en: Download the teaching load as Excel, CSV or PDF
+      ru: Скачать нагрузку преподавателей в Excel, CSV или PDF
+    Contingent:
+      en: Count today's students by faculty and course; not for teachers
+      ru: Сколько студентов сегодня по факультетам и курсам; не для преподавателей
+    ExportContingent:
+      en: Download the number of students as Excel, CSV or PDF; not for teachers
+      ru: Скачать контингент студентов в Excel, CSV или PDF; не для преподавателей
+    ClassroomLoad:
+      en: Get the share of time classrooms are in use; not for teachers
+      ru: Какую часть времени заняты аудитории; не для преподавателей
+    ExportClassroomLoad:
+      en: Download the classroom load as Excel, CSV or PDF; not for teachers
+      ru: Скачать загрузку аудиторий в Excel, CSV или PDF; не для преподавателей
+  StudentReports:
+    RecordBook:
+      en: Get the record book of a student; a student opens only their own
+      ru: Зачётная книжка студента; студент открывает только свою
+    ExportRecordBook:
+      en: Download the record book of a student as Excel, CSV or PDF
+      ru: Скачать зачётную книжку студента в Excel, CSV или PDF
+    GradeCard:
+      en: Get all attempts, averages and debts of a student; a student opens only their own
+      ru: Все попытки, средние баллы и долги студента; студент открывает только свои
+    ExportGradeCard:
+      en: Download the grade card of a student as Excel, CSV or PDF
+      ru: Скачать карточку успеваемости студента в Excel, CSV или PDF

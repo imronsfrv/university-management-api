@@ -12,6 +12,13 @@ public sealed class RequirePermissionAttribute : AuthorizeAttribute
     public const string PolicyPrefix = "permission:";
     public const string ScopedPolicyPrefix = "scoped-permission:";
 
-    public RequirePermissionAttribute(string permission, bool scoped = false) =>
+    public RequirePermissionAttribute(string permission, bool scoped = false)
+    {
+        Permission = permission;
+        Scoped = scoped;
         Policy = (scoped ? ScopedPolicyPrefix : PolicyPrefix) + permission;
+    }
+
+    public string Permission { get; }
+    public bool Scoped { get; }
 }
