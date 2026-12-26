@@ -9,6 +9,7 @@ using university_schedule_api.Errors;
 using university_schedule_api.Exceptions;
 using university_schedule_api.Services.Access.Permissions;
 using university_schedule_api.Services.Common;
+using university_schedule_api.Services.Schedule;
 using university_schedule_api.Validators.Common;
 
 namespace university_schedule_api.Services.Curricula;
@@ -45,6 +46,7 @@ public class SemesterService(AppDbContext db, IValidator<SemesterRequest> valida
     protected override async Task CheckAsync(Semester semester, CancellationToken cancellationToken)
     {
         await EnsureCanMoveAsync(semester, cancellationToken);
+        await EnsureScheduleFitsAsync(semester, cancellationToken);
 
         var year = await Db.AcademicYears.AsNoTracking()
             .FirstOrDefaultAsync(y => y.Id == semester.AcademicYearId, cancellationToken);
@@ -63,6 +65,27 @@ public class SemesterService(AppDbContext db, IValidator<SemesterRequest> valida
             cancellationToken))
         {
             throw FieldError.For("StartDate", "Даты пересекаются с другим семестром этого года");
+        }
+    }
+
+    /// <summary>Scheduled pairs stay inside the semester and keep their study week numbers.</summary>
+    private async Task EnsureScheduleFitsAsync(Semester semester, CancellationToken cancellationToken)
+    {
+        if (semester.Id == 0)
+        {
+            return;
+        }
+
+        var start = semester.StartDate;
+        var end = semester.EndDate;
+        var oldStart = Db.Entry(semester).Property(s => s.StartDate).OriginalValue;
+        var renumbered = StudyWeeks.Monday(start) != StudyWeeks.Monday(oldStart);
+
+        if (await Db.ScheduleEntries.AnyAsync(
+            e => e.TeachingAssignment.SemesterId == semester.Id && (renumbered || e.Date < start || e.Date > end),
+            cancellationToken))
+        {
+            throw AppException.Conflict(ErrorKeys.SemesterHasSchedule);
         }
     }
 

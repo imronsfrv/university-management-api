@@ -43,6 +43,11 @@ public static class ErrorKeys
     public const string GroupHasAssignments = "group_has_assignments";
     public const string SemesterHasAssignments = "semester_has_assignments";
 
+    public const string ScheduleConflict = "schedule_conflict";
+    public const string LessonRecorded = "lesson_recorded";
+    public const string LessonTypeForSchedule = "lesson_type_for_schedule";
+    public const string SemesterHasSchedule = "semester_has_schedule";
+
     public const string OtherFaculty = "other_faculty";
     public const string MovementNotAllowed = "movement_not_allowed";
     public const string StudentHasHistory = "student_has_history";

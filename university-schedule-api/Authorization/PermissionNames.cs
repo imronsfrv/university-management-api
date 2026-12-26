@@ -31,7 +31,10 @@ public static class PermissionNames
     public const string CurriculaManage = "curricula.manage";
     public const string AssignmentsRead = "assignments.read";
     public const string AssignmentsManage = "assignments.manage";
+    public const string ScheduleRead = "schedule.read";
     public const string ScheduleManage = "schedule.manage";
+    public const string LessonsRead = "lessons.read";
+    public const string LessonsManage = "lessons.manage";
     public const string AnnouncementsManage = "announcements.manage";
 
     // Nothing limits these records to a faculty or to "own" ones, so only the All scope makes sense.

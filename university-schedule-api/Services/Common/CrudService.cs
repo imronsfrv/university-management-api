@@ -17,7 +17,10 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
     /// <summary>Copies the request into a new or existing entity.</summary>
     protected abstract void Apply(TEntity entity, TRequest request);
 
-    /// <summary>Rules that need other records; runs after <see cref="Apply"/>, before saving.</summary>
+    /// <summary>
+    /// Rules that need other records; runs after <see cref="Apply"/>, before saving, in the same
+    /// transaction as the save.
+    /// </summary>
     protected virtual Task CheckAsync(TEntity entity, CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <summary>What is removed together with the record, in the same save.</summary>
@@ -29,10 +32,14 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
         await validator.ValidateAndThrowAsync(request, cancellationToken);
 
         var entity = new TEntity();
-        Apply(entity, request);
-        await CheckAsync(entity, cancellationToken);
-        Db.Add(entity);
-        await SaveInScopeAsync(entity, cancellationToken);
+        await using (var transaction = await Db.Database.BeginTransactionAsync(cancellationToken))
+        {
+            Apply(entity, request);
+            await CheckAsync(entity, cancellationToken);
+            Db.Add(entity);
+            await SaveInScopeAsync(entity, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return await GetByIdAsync(entity.Id, cancellationToken);
     }
@@ -41,36 +48,39 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
 
-        var entity = await LoadAsync(id, cancellationToken);
-        Apply(entity, request);
-        await CheckAsync(entity, cancellationToken);
-        await SaveInScopeAsync(entity, cancellationToken);
+        await using (var transaction = await Db.Database.BeginTransactionAsync(cancellationToken))
+        {
+            var entity = await LoadAsync(id, cancellationToken);
+            Apply(entity, request);
+            await CheckAsync(entity, cancellationToken);
+            await SaveInScopeAsync(entity, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return await GetByIdAsync(id, cancellationToken);
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
     {
+        await using var transaction = await Db.Database.BeginTransactionAsync(cancellationToken);
         var entity = await LoadAsync(id, cancellationToken);
         await RemoveDependentsAsync(entity, cancellationToken);
         Db.Remove(entity);
         await Db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     /// <summary>
     /// Saves only if the record ends up inside <c>Scope</c>: nobody may create a record for another
-    /// faculty, or move one there.
+    /// faculty, or move one there. The caller rolls the save back otherwise.
     /// </summary>
     private async Task SaveInScopeAsync(TEntity entity, CancellationToken cancellationToken)
     {
-        await using var transaction = await Db.Database.BeginTransactionAsync(cancellationToken);
         await Db.SaveChangesAsync(cancellationToken);
         if (!await Scope(Db.Set<TEntity>()).AnyAsync(e => e.Id == entity.Id, cancellationToken))
         {
             throw AppException.Forbidden();
         }
-
-        await transaction.CommitAsync(cancellationToken);
     }
 
     private async Task<TEntity> LoadAsync(int id, CancellationToken cancellationToken) =>

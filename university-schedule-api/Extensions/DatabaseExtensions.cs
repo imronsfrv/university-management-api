@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using university_schedule_api.Data;
 using university_schedule_api.Data.Audit;
 using university_schedule_api.Data.Lifecycle;
+using university_schedule_api.Services.Common;
 using university_schedule_api.Services.CurrentUser;
 
 namespace university_schedule_api.Extensions;
@@ -13,6 +14,7 @@ public static class DatabaseExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<UniversityCalendar>();
         services.AddScoped<EntityLifecycleInterceptor>();
         services.AddScoped<AuditInterceptor>();
 

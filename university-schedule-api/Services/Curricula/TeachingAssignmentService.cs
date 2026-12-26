@@ -173,6 +173,13 @@ public class TeachingAssignmentService(
             || entry.Property(a => a.LoadType).IsModified
             || entry.Property(a => a.Subgroup).IsModified;
 
+        // The schedule joins the groups of a stream into one lecture.
+        if (entry.Property(a => a.Stream).IsModified
+            && await Db.ScheduleEntries.AnyAsync(s => s.TeachingAssignmentId == entity.Id, cancellationToken))
+        {
+            throw AppException.Conflict(ErrorKeys.AssignmentInUse);
+        }
+
         if (changed
             && (await Db.ScheduleEntries.AnyAsync(s => s.TeachingAssignmentId == entity.Id, cancellationToken)
                 || await Db.Assessments.AnyAsync(a => a.TeachingAssignmentId == entity.Id, cancellationToken)))

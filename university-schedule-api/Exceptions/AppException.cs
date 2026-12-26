@@ -2,11 +2,15 @@ using university_schedule_api.Errors;
 
 namespace university_schedule_api.Exceptions;
 
-/// <summary>An expected failure; <paramref name="key"/> names its message in Resources/errors.yaml.</summary>
-public class AppException(int statusCode, string key) : Exception(key)
+/// <summary>
+/// An expected failure; <paramref name="key"/> names its message in Resources/errors.yaml.
+/// <paramref name="fields"/> explains which fields of the request are at fault and why.
+/// </summary>
+public class AppException(int statusCode, string key, IDictionary<string, string[]>? fields = null) : Exception(key)
 {
     public int StatusCode { get; } = statusCode;
     public string Key { get; } = key;
+    public IDictionary<string, string[]>? Fields { get; } = fields;
 
     public static AppException BadRequest(string key = ErrorKeys.BadRequest) => new(StatusCodes.Status400BadRequest, key);
     public static AppException Unauthorized(string key = ErrorKeys.NotAuth) => new(StatusCodes.Status401Unauthorized, key);
