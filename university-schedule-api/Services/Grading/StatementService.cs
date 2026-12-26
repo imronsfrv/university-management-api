@@ -152,14 +152,7 @@ public class StatementService(
             header.Semester,
             examiners.Count > 0 ? examiners : [header.Teacher],
             rows,
-            new GradeTotalsDto(
-                rows.Count(r => r.Score == 5),
-                rows.Count(r => r.Score == 4),
-                rows.Count(r => r.Score == 3),
-                rows.Count(r => r.Score == 2),
-                rows.Count(r => r.IsPassed == true),
-                rows.Count(r => r.IsPassed == false),
-                rows.Count(r => r.IsAbsent)));
+            GradeTotals.Of(rows.Select(r => new ResultCount(r.Score, r.IsPassed, r.IsAbsent))));
     }
 
     private async Task<IReadOnlyList<StatementRowDto>> RowsAsync(

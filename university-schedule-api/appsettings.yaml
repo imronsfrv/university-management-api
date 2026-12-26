@@ -30,6 +30,14 @@ Auth:
 Audit:
   TimeZone: Asia/Dushanbe
 
+# The name goes to the head of printed documents. A pair of 90 minutes is 2 academic hours;
+# a classroom is fully used with this many pairs on each of the working days, counted from Monday.
+Reports:
+  UniversityName: Университет
+  PairHours: 2
+  PairsPerDay: 5
+  WorkingDays: 6
+
 Cors:
   AllowedOrigins: []
 

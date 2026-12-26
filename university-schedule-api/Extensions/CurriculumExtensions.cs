@@ -18,6 +18,7 @@ public static class CurriculumExtensions
         services.AddScoped<
             ICrudService<TeachingAssignmentDto, TeachingAssignmentQuery, TeachingAssignmentRequest>,
             TeachingAssignmentService>();
+        services.AddScoped<PlannedHours>();
         services.AddScoped<TeachingLoadService>();
         services.AddScoped<SubgroupService>();
 

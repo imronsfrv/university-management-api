@@ -18,6 +18,11 @@ public static class AttendanceFilters
             query = query.Where(a => a.Lesson.ScheduleEntry.GroupId == groupId);
         }
 
+        if (request.FacultyId is { } facultyId)
+        {
+            query = query.Where(a => a.Lesson.ScheduleEntry.Group.Specialty.Department.FacultyId == facultyId);
+        }
+
         if (request.SubjectId is { } subjectId)
         {
             query = query.Where(a =>

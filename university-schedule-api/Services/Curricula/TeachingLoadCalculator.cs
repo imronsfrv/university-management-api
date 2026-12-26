@@ -19,17 +19,17 @@ public static class TeachingLoadCalculator
                 .Select(stream => stream.MaxBy(a => a.Hours)!))
             .ToList();
 
-        int Of(LoadType type) => counted.Where(a => a.LoadType == type).Sum(a => a.Hours);
-
-        return new TeachingLoadHours(
-            Of(LoadType.Lecture),
-            Of(LoadType.Practice),
-            Of(LoadType.Seminar),
-            Of(LoadType.Lab),
-            Of(LoadType.Consultation),
-            Of(LoadType.Credit),
-            Of(LoadType.Exam),
-            Of(LoadType.Rating),
-            Of(LoadType.Other));
+        return ByType(type => counted.Where(a => a.LoadType == type).Sum(a => a.Hours));
     }
+
+    public static TeachingLoadHours ByType(Func<LoadType, int> hoursOf) => new(
+        hoursOf(LoadType.Lecture),
+        hoursOf(LoadType.Practice),
+        hoursOf(LoadType.Seminar),
+        hoursOf(LoadType.Lab),
+        hoursOf(LoadType.Consultation),
+        hoursOf(LoadType.Credit),
+        hoursOf(LoadType.Exam),
+        hoursOf(LoadType.Rating),
+        hoursOf(LoadType.Other));
 }
