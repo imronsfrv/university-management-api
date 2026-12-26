@@ -40,6 +40,7 @@ public static class ErrorKeys
     public const string CurriculumItemInUse = "curriculum_item_in_use";
     public const string AssignmentInUse = "assignment_in_use";
     public const string NoSubgroup = "no_subgroup";
+    public const string NoSecondSubgroup = "no_second_subgroup";
     public const string LoadAlreadyAssigned = "load_already_assigned";
     public const string GroupHasAssignments = "group_has_assignments";
     public const string SemesterHasAssignments = "semester_has_assignments";

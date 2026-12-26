@@ -121,6 +121,59 @@ public class SubgroupTests(TestDatabase database) : AttendanceApiTest(database)
         Assert.All(other.Students, s => Assert.Null(s.Subgroup));
     }
 
+    [Fact]
+    public async Task The_group_is_split_in_halves_alphabetically_from_either_subgroup()
+    {
+        var split = await SplitAsync();
+        var third = await StudentAsync(split.Group.Id);
+        var alphabetical = new[] { split.One, split.Two, third }
+            .OrderBy(s => s.LastName, StringComparer.Ordinal)
+            .Select(s => s.Id)
+            .ToList();
+
+        var result = await ResponseAssert.OkAsync<SubgroupListDto>(await TrySplitAsync(split.Dean, split.Second.Id), Json);
+
+        Assert.Equal(alphabetical, result.Students.Select(s => s.StudentId));
+        Assert.Equal(new byte?[] { 1, 1, 2 }, result.Students.Select(s => s.Subgroup));
+    }
+
+    [Fact]
+    public async Task Splitting_moves_nobody_and_evens_out_the_rest()
+    {
+        var split = await SplitAsync();
+        var third = await StudentAsync(split.Group.Id);
+        var fourth = await StudentAsync(split.Group.Id);
+        await SaveAsync(split.Dean, split.Second.Id, split.One.Id, split.Two.Id);
+
+        var result = await ResponseAssert.OkAsync<SubgroupListDto>(await TrySplitAsync(split.Dean, split.First.Id), Json);
+        var again = await ResponseAssert.OkAsync<SubgroupListDto>(await TrySplitAsync(split.Dean, split.First.Id), Json);
+
+        var subgroups = result.Students.ToDictionary(s => s.StudentId, s => s.Subgroup);
+        Assert.Equal((byte)2, subgroups[split.One.Id]);
+        Assert.Equal((byte)2, subgroups[split.Two.Id]);
+        Assert.Equal((byte)1, subgroups[third.Id]);
+        Assert.Equal((byte)1, subgroups[fourth.Id]);
+        Assert.Equal(result.Students, again.Students);
+    }
+
+    [Fact]
+    public async Task Splitting_needs_both_subgroups_and_the_right_to_manage_the_group()
+    {
+        var (office, group, item) = await SubjectAsync();
+        var only = await LabAsync(office, group, item, 1);
+        var admin = await SignInAsync("Admin");
+        var teacher = await TeacherAsync(only.TeacherId);
+
+        var alone = await TrySplitAsync(admin, only.Id);
+        var byTeacher = await TrySplitAsync(teacher, only.Id);
+
+        await ResponseAssert.ProblemAsync(alone, HttpStatusCode.Conflict, "no_second_subgroup");
+        Assert.Equal(HttpStatusCode.Forbidden, byTeacher.StatusCode);
+    }
+
+    private static Task<HttpResponseMessage> TrySplitAsync(HttpClient client, int assignmentId) =>
+        client.PostAsync($"/api/v1/{Url(assignmentId)}/split", null);
+
     /// <summary>The held pair of a subgroup; both of them have it in the same slot.</summary>
     private async Task<int> HoldAsync(HttpClient office, TeachingAssignmentDto assignment)
     {
