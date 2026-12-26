@@ -20,4 +20,14 @@ public static class GradeTexts
         (_, false, _) => "не зачтено",
         _ => null
     };
+
+    /// <summary>For a narrow cell: the mark itself, or a short word.</summary>
+    public static object? Short(byte? score, bool? isPassed, bool isAbsent) => (score, isPassed, isAbsent) switch
+    {
+        (_, _, true) => "н/я",
+        ({ } mark, _, _) => mark,
+        (_, true, _) => "зач.",
+        (_, false, _) => "незач.",
+        _ => null
+    };
 }

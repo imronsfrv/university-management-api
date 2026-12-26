@@ -41,6 +41,7 @@ public static class PermissionNames
     public const string GradesManage = "grades.manage";
     public const string GradesReopen = "grades.reopen";
     public const string AnnouncementsManage = "announcements.manage";
+    public const string ReportsRead = "reports.read";
 
     // Nothing limits these records to a faculty or to "own" ones, so only the All scope makes sense.
     private static readonly string[] Unlimited =

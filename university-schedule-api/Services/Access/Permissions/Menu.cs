@@ -47,6 +47,7 @@ public static class Menu
         (null, new MenuItemDto("announcements", "Объявления", Public)),
         (null, new MenuItemDto("normativeDocuments", "Нормативные документы", Public)),
 
+        (PermissionNames.ReportsRead, new MenuItemDto("reports", "Отчёты", Service)),
         (PermissionNames.UsersRead, new MenuItemDto("users", "Пользователи", Service)),
         (PermissionNames.AuditRead, new MenuItemDto("audit", "Журнал изменений", Service))
     ];

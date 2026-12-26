@@ -7,6 +7,7 @@ public class AttendanceFilter : PageRequest
 {
     public int? StudentId { get; set; }
     public int? GroupId { get; set; }
+    public int? FacultyId { get; set; }
     public int? SubjectId { get; set; }
     public int? SemesterId { get; set; }
     public int? TeacherId { get; set; }

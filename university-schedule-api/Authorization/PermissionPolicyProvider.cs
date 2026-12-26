@@ -15,14 +15,24 @@ public class PermissionPolicyProvider(IOptions<AuthorizationOptions> options)
             return Policy(policyName[RequirePermissionAttribute.PolicyPrefix.Length..], scoped: false);
         }
 
+        if (policyName.StartsWith(RequireAnyPermissionAttribute.PolicyPrefix, StringComparison.Ordinal))
+        {
+            var permissions = policyName[RequireAnyPermissionAttribute.PolicyPrefix.Length..]
+                .Split(RequireAnyPermissionAttribute.Separator);
+            return Policy(new AnyPermissionRequirement(permissions));
+        }
+
         return policyName.StartsWith(RequirePermissionAttribute.ScopedPolicyPrefix, StringComparison.Ordinal)
             ? Policy(policyName[RequirePermissionAttribute.ScopedPolicyPrefix.Length..], scoped: true)
             : base.GetPolicyAsync(policyName);
     }
 
     private static Task<AuthorizationPolicy?> Policy(string permission, bool scoped) =>
+        Policy(new PermissionRequirement(permission, scoped));
+
+    private static Task<AuthorizationPolicy?> Policy(IAuthorizationRequirement requirement) =>
         Task.FromResult<AuthorizationPolicy?>(new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
-            .AddRequirements(new PermissionRequirement(permission, scoped))
+            .AddRequirements(requirement)
             .Build());
 }

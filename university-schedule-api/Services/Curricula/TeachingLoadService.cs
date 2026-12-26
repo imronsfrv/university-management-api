@@ -14,7 +14,7 @@ namespace university_schedule_api.Services.Curricula;
 /// The planned load of teachers for an academic year. The permission picks the teachers
 /// (<see cref="TeacherScope"/>); of each of them the whole load is counted.
 /// </summary>
-public class TeachingLoadService(AppDbContext db, TeacherScope scope)
+public class TeachingLoadService(AppDbContext db, TeacherScope scope, PlannedHours planned)
 {
     private static readonly SortMap<Teacher> Sorting = new SortMap<Teacher>(defaultSort: "name")
         .Add("name", t => t.LastName + " " + t.FirstName + " " + t.MiddleName)
@@ -34,7 +34,7 @@ public class TeachingLoadService(AppDbContext db, TeacherScope scope)
             throw FieldError.For("SemesterNumber", "Номер семестра: 1 или 2");
         }
 
-        var page = await Sorting.Apply(Filter(scope.Granted.AsNoTracking(), request), request)
+        var page = await Sorting.Apply(Search(scope.Granted.AsNoTracking(), request), request)
             .ToPagedResultAsync(
                 request,
                 t => new TeachingLoadDto(
@@ -47,18 +47,19 @@ public class TeachingLoadService(AppDbContext db, TeacherScope scope)
                     null!),
                 cancellationToken);
 
-        var hours = await HoursAsync(
-            page.Items.Select(t => t.TeacherId).ToList(), yearId, request.SemesterNumber, cancellationToken);
+        var ids = page.Items.Select(t => t.TeacherId).ToList();
+        var hours = await planned.OfAsync(
+            db.Teachers.Where(t => ids.Contains(t.Id)), yearId, request.SemesterNumber, cancellationToken);
 
         return page with
         {
             Items = page.Items
-                .Select(t => t with { Hours = TeachingLoadCalculator.Sum(hours[t.TeacherId].ToList()) })
+                .Select(t => t with { Hours = hours[t.TeacherId] })
                 .ToList()
         };
     }
 
-    private static IQueryable<Teacher> Filter(IQueryable<Teacher> query, TeachingLoadQuery request)
+    private static IQueryable<Teacher> Search(IQueryable<Teacher> query, TeachingLoadQuery request)
     {
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
@@ -66,45 +67,6 @@ public class TeachingLoadService(AppDbContext db, TeacherScope scope)
             query = query.Where(t => (t.LastName + " " + t.FirstName + " " + t.MiddleName).Contains(search));
         }
 
-        if (request.FacultyId is { } facultyId)
-        {
-            query = query.Where(t => t.Department.FacultyId == facultyId);
-        }
-
-        if (request.DepartmentId is { } departmentId)
-        {
-            query = query.Where(t => t.DepartmentId == departmentId);
-        }
-
-        return request.TeacherId is { } teacherId ? query.Where(t => t.Id == teacherId) : query;
-    }
-
-    private async Task<ILookup<int, AssignedHours>> HoursAsync(
-        List<int> teacherIds, int yearId, byte? semesterNumber, CancellationToken cancellationToken)
-    {
-        var rows = await db.TeachingAssignments.AsNoTracking()
-            .Where(a => teacherIds.Contains(a.TeacherId)
-                && a.Semester.AcademicYearId == yearId
-                && (semesterNumber == null || a.Semester.Number == semesterNumber))
-            .Select(a => new AssignedHours(
-                a.TeacherId,
-                a.SemesterId,
-                a.CurriculumItem.SubjectId,
-                a.LoadType,
-                a.Stream,
-                new CurriculumHours(
-                    a.CurriculumItem.LectureHours,
-                    a.CurriculumItem.PracticeHours,
-                    a.CurriculumItem.SeminarHours,
-                    a.CurriculumItem.LabHours,
-                    a.CurriculumItem.ConsultationHours,
-                    a.CurriculumItem.CreditHours,
-                    a.CurriculumItem.ExamHours,
-                    a.CurriculumItem.RatingHours,
-                    a.CurriculumItem.OtherHours,
-                    a.CurriculumItem.SelfStudyHours).Of(a.LoadType)))
-            .ToListAsync(cancellationToken);
-
-        return rows.ToLookup(r => r.TeacherId);
+        return query.Matching(request.FacultyId, request.DepartmentId, request.TeacherId);
     }
 }

@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using university_schedule_api.Data;
 using university_schedule_api.DTOs.Attendances;
 using university_schedule_api.DTOs.Common;
@@ -18,9 +19,25 @@ namespace university_schedule_api.Services.Attendances;
 public class AttendanceStatisticsService(AppDbContext db, AttendanceScope scope, ICurrentAccess current)
 {
     public Task<PagedResult<AttendanceStatisticsDto>> ByStudentAsync(
-        AttendanceFilter request, CancellationToken cancellationToken)
-    {
-        var rows = Marks(request)
+        AttendanceFilter request, CancellationToken cancellationToken) =>
+        PageAsync(StudentTotals(request), request, cancellationToken);
+
+    public Task<PagedResult<AttendanceStatisticsDto>> ByGroupAsync(
+        AttendanceFilter request, CancellationToken cancellationToken) =>
+        PageAsync(GroupTotals(request), request, cancellationToken);
+
+    /// <summary>All the students at once, for a report; the filter must name a group.</summary>
+    public Task<List<AttendanceStatisticsDto>> AllStudentsAsync(
+        AttendanceFilter request, CancellationToken cancellationToken) =>
+        Sort(StudentTotals(request), request).Select(Projection).ToListAsync(cancellationToken);
+
+    /// <summary>All the groups at once, for a report.</summary>
+    public Task<List<AttendanceStatisticsDto>> AllGroupsAsync(
+        AttendanceFilter request, CancellationToken cancellationToken) =>
+        Sort(GroupTotals(request), request).Select(Projection).ToListAsync(cancellationToken);
+
+    private IQueryable<Totals> StudentTotals(AttendanceFilter request) =>
+        Marks(request)
             .GroupBy(a => new { a.StudentId, a.Student.LastName, a.Student.FirstName, a.Student.MiddleName })
             .Select(g => new Totals
             {
@@ -32,13 +49,8 @@ public class AttendanceStatisticsService(AppDbContext db, AttendanceScope scope,
                 Excused = g.Count(a => a.Status == AttendanceStatus.Excused)
             });
 
-        return PageAsync(rows, request, cancellationToken);
-    }
-
-    public Task<PagedResult<AttendanceStatisticsDto>> ByGroupAsync(
-        AttendanceFilter request, CancellationToken cancellationToken)
-    {
-        var rows = Marks(request, withOwnMarks: false)
+    private IQueryable<Totals> GroupTotals(AttendanceFilter request) =>
+        Marks(request, withOwnMarks: false)
             .GroupBy(a => new { a.Lesson.ScheduleEntry.GroupId, a.Lesson.ScheduleEntry.Group.Name })
             .Select(g => new Totals
             {
@@ -49,9 +61,6 @@ public class AttendanceStatisticsService(AppDbContext db, AttendanceScope scope,
                 Absent = g.Count(a => a.Status == AttendanceStatus.Absent),
                 Excused = g.Count(a => a.Status == AttendanceStatus.Excused)
             });
-
-        return PageAsync(rows, request, cancellationToken);
-    }
 
     public Task<PagedResult<AttendanceStatisticsDto>> BySubjectAsync(
         AttendanceFilter request, CancellationToken cancellationToken)
@@ -88,11 +97,11 @@ public class AttendanceStatisticsService(AppDbContext db, AttendanceScope scope,
             rows = rows.Where(r => r.Name.Contains(search));
         }
 
-        return Sort(rows, request).ToPagedResultAsync(
-            request,
-            r => new AttendanceStatisticsDto(r.Id, r.Name, r.Present, r.Late, r.Absent, r.Excused),
-            cancellationToken);
+        return Sort(rows, request).ToPagedResultAsync(request, Projection, cancellationToken);
     }
+
+    private static Expression<Func<Totals, AttendanceStatisticsDto>> Projection =>
+        r => new AttendanceStatisticsDto(r.Id, r.Name, r.Present, r.Late, r.Absent, r.Excused);
 
     private static IOrderedQueryable<Totals> Sort(IQueryable<Totals> rows, PageRequest request)
     {

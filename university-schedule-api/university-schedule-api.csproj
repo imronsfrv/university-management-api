@@ -10,6 +10,8 @@
 
     <ItemGroup>
         <PackageReference Include="BCrypt.Net-Next" Version="4.2.1" />
+        <!-- Free for non-commercial use only (Polyform Noncommercial). -->
+        <PackageReference Include="EPPlus" Version="7.5.2" />
         <PackageReference Include="FluentValidation" Version="12.2.0" />
         <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
@@ -20,6 +22,7 @@
         </PackageReference>
         <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
         <PackageReference Include="NetEscapades.Configuration.Yaml" Version="3.1.0" />
+        <PackageReference Include="QuestPDF" Version="2024.12.0" />
         <!-- Pinned above what their parents ask for, which have known vulnerabilities. -->
         <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
         <PackageReference Include="YamlDotNet" Version="18.1.2" />

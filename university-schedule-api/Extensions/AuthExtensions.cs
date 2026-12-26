@@ -41,6 +41,7 @@ public static class AuthExtensions
         services.AddAuthorization();
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+        services.AddScoped<IAuthorizationHandler, AnyPermissionHandler>();
         services.AddScoped<ICurrentAccess, CurrentAccess>();
         services.AddScoped<IUserAccessProvider, UserAccessProvider>();
 
