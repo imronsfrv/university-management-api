@@ -53,7 +53,8 @@ curl http://localhost:5253/api/v1/auth/login \
   -d '{"login": "admin", "password": "<ADMIN_PASSWORD>"}'
 ```
 
-The database starts with roles, permissions and basic dictionaries, but no students or schedule.
+The database starts with roles, permissions and basic dictionaries, but no students or schedule. They can be
+added as [test data](#test-data).
 
 | Command | What it does |
 |---|---|
@@ -86,6 +87,35 @@ dotnet run
 
 The API listens on `http://localhost:5253`. Personal settings can go to `appsettings.Local.yaml`,
 which Git ignores.
+
+## Test data
+
+If you ask for it, the API fills an empty database on startup with records like `Факультет1`, `Предмет1`,
+`Студент1 Имя1 Отчество1`: 2 faculties, 7 groups, 75 students, 12 teachers, curricula, a schedule for the
+4 weeks before and the 2 weeks after, attendance, grades, statements with retakes and academic debts.
+
+- **With Docker**: set `TEST_DATA=true` and `TEST_DATA_PASSWORD` in `.env`, then run `docker compose up -d`.
+- **Without Docker**, in the `university-schedule-api` folder:
+
+```bash
+dotnet user-secrets set TestData:Password "<password>"
+dotnet run -- --TestData:Enabled=true
+```
+
+Loading takes about a minute, and the API answers after it. The dates are counted from the day of loading. A
+database that already has records of its own is not changed, so a second start adds nothing. If the loading was
+interrupted, create the database again. All the test accounts have the same password:
+
+| Login | Role |
+|---|---|
+| `admin1` | Administrator |
+| `dean1`, `dean2` | Dean's office of `Факультет1` and of `Факультет2` |
+| `office1` | Academic office |
+| `teacher1`, `teacher2` | Teacher |
+| `teacher3` | Teacher and dean's office of `Факультет1` |
+| `student1`, `student2` | Student without debts and with debts |
+
+This is for trying out and development only: do not turn it on where real data is kept.
 
 ## Tests
 
