@@ -24,6 +24,7 @@ public class CurriculumItemConfiguration : BaseEntityConfiguration<CurriculumIte
         builder.Property(e => e.ExamHours).HasColumnName("Экзамен");
         builder.Property(e => e.RatingHours).HasColumnName("Рейтинг");
         builder.Property(e => e.OtherHours).HasColumnName("ДругиеРаботы");
+        builder.Property(e => e.SelfStudyHours).HasColumnName("СамостоятельнаяРабота");
         builder.Property(e => e.HasCoursework).HasColumnName("Курсовые");
 
         builder.HasIndex(e => new { e.CurriculumId, e.SubjectId, e.Semester }).IsUnique().HasFilter(NotDeleted);

@@ -15,7 +15,9 @@ public class CurriculumConfiguration : BaseEntityConfiguration<Curriculum>
         builder.Property(e => e.SpecialtyId).HasColumnName("КодСпециальности");
         builder.Property(e => e.AdmissionYear).HasColumnName("ГодПоступления");
 
-        builder.HasIndex(e => new { e.SpecialtyId, e.AdmissionYear }).IsUnique().HasFilter(NotDeleted);
+        builder.Property(e => e.StudyForm).HasColumnName("ФормаОбучения").HasMaxLength(20).HasConversion<string>();
+
+        builder.HasIndex(e => new { e.SpecialtyId, e.AdmissionYear, e.StudyForm }).IsUnique().HasFilter(NotDeleted);
 
         builder.HasOne(e => e.Specialty).WithMany(e => e.Curricula)
             .HasForeignKey(e => e.SpecialtyId);

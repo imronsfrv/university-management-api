@@ -11,19 +11,22 @@ public class TeachingAssignmentConfiguration : BaseEntityConfiguration<TeachingA
 
     protected override void ConfigureEntity(EntityTypeBuilder<TeachingAssignment> builder)
     {
-        builder.Property(e => e.SubjectId).HasColumnName("КодПредмета");
+        builder.Property(e => e.CurriculumItemId).HasColumnName("КодПредметаПлана");
         builder.Property(e => e.TeacherId).HasColumnName("КодПреподавателя");
         builder.Property(e => e.GroupId).HasColumnName("КодГруппы");
-        builder.Property(e => e.PlanSemester).HasColumnName("Семестр");
         builder.Property(e => e.SemesterId).HasColumnName("КодСеместра");
+        builder.Property(e => e.LoadType).HasColumnName("ВидНагрузки").HasMaxLength(20).HasConversion<string>();
+        builder.Property(e => e.Subgroup).HasColumnName("Подгруппа");
+        builder.Property(e => e.Stream).HasColumnName("Поток");
 
-        builder.HasIndex(e => new { e.SubjectId, e.GroupId, e.SemesterId, e.TeacherId }).IsUnique().HasFilter(NotDeleted);
+        builder.HasIndex(e => new { e.CurriculumItemId, e.GroupId, e.LoadType, e.Subgroup })
+            .IsUnique().HasFilter(NotDeleted);
+
+        builder.HasOne(e => e.CurriculumItem).WithMany(e => e.TeachingAssignments)
+            .HasForeignKey(e => e.CurriculumItemId);
 
         builder.HasOne(e => e.Group).WithMany(e => e.TeachingAssignments)
             .HasForeignKey(e => e.GroupId);
-
-        builder.HasOne(e => e.Subject).WithMany(e => e.TeachingAssignments)
-            .HasForeignKey(e => e.SubjectId);
 
         builder.HasOne(e => e.Teacher).WithMany(e => e.TeachingAssignments)
             .HasForeignKey(e => e.TeacherId);
