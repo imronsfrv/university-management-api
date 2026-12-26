@@ -38,6 +38,11 @@ Reports:
   PairsPerDay: 5
   WorkingDays: 6
 
+# Fills an empty database with test records on startup. The password of the test accounts is a secret:
+# dotnet user-secrets set TestData:Password "..."
+TestData:
+  Enabled: false
+
 Cors:
   AllowedOrigins: []
 

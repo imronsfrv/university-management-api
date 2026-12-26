@@ -9,6 +9,7 @@ builder.Services.AddApi();
 builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddModules(builder.Configuration);
 builder.Services.AddHostedService<AdminBootstrapper>();
+builder.Services.AddTestData(builder.Configuration);
 
 var app = builder.Build();
 app.UseApi();
