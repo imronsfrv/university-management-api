@@ -13,6 +13,15 @@ public static class ErrorKeys
     public const string ServerError = "server_error";
     public const string UnknownError = "unknown_error";
 
+    public const string InvalidCredentials = "invalid_credentials";
+    public const string AccountDisabled = "account_disabled";
+    public const string InvalidRefreshToken = "invalid_refresh_token";
+    public const string InvalidCurrentPassword = "invalid_current_password";
+
+    public const string HigherRights = "higher_rights";
+    public const string OwnAccount = "own_account";
+    public const string LoginTaken = "login_taken";
+
     public const string ValidationFailed = "validation_failed";
     public const string InvalidValue = "invalid_value";
     public const string InvalidPage = "invalid_page";

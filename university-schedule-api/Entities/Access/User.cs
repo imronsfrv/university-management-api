@@ -20,5 +20,6 @@ public class User : BaseEntity
     public Teacher? Teacher { get; set; }
     public Student? Student { get; set; }
     public ICollection<UserRole> UserRoles { get; } = [];
+    public ICollection<UserPermission> UserPermissions { get; } = [];
     public ICollection<RefreshToken> RefreshTokens { get; } = [];
 }

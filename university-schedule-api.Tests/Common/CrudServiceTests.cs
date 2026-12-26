@@ -59,4 +59,24 @@ public class CrudServiceTests(TestDatabase database)
         await Assert.ThrowsAsync<AppException>(() => service.DeleteAsync(created.Id, default));
         Assert.True(await context.Countries.IgnoreQueryFilters().AnyAsync(c => c.Id == created.Id && c.IsDeleted));
     }
+
+    [Fact]
+    public async Task Nothing_can_be_created_or_moved_outside_the_scope()
+    {
+        await using var context = database.CreateContext();
+        var prefix = Guid.NewGuid().ToString("N")[..10];
+        var service = new LimitedCountryService(context, prefix);
+        var inside = await service.CreateAsync(new CountryRequest(prefix + "-inside"), default);
+        var outside = "other-" + prefix;
+
+        var created = await Assert.ThrowsAsync<AppException>(
+            () => service.CreateAsync(new CountryRequest(outside), default));
+        context.ChangeTracker.Clear();
+        var moved = await Assert.ThrowsAsync<AppException>(
+            () => service.UpdateAsync(inside.Id, new CountryRequest(outside), default));
+        context.ChangeTracker.Clear();
+
+        Assert.Equal((403, 403), (created.StatusCode, moved.StatusCode));
+        Assert.False(await context.Countries.AnyAsync(c => c.Name == outside));
+    }
 }

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using FluentValidation;
 using Serilog;
+using university_schedule_api.Authorization;
 
 namespace university_schedule_api.Extensions;
 
@@ -9,9 +10,9 @@ public static class ApiExtensions
 {
     public static IServiceCollection AddApi(this IServiceCollection services)
     {
-        services.AddControllers()
+        services.AddControllers(options => options.Conventions.Add(new ResourcePermissionsConvention()))
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-        services.AddOpenApi();
+        services.AddApiDocument();
         services.AddErrorHandling();
 
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("ru");
@@ -37,6 +38,7 @@ public static class ApiExtensions
         }
 
         app.UseCors();
+        app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();
 

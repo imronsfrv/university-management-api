@@ -8,4 +8,5 @@ public class Permission : BaseEntity
     public string Description { get; set; } = null!;
 
     public ICollection<RolePermission> RolePermissions { get; } = [];
+    public ICollection<UserPermission> UserPermissions { get; } = [];
 }

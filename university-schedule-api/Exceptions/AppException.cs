@@ -9,6 +9,8 @@ public class AppException(int statusCode, string key) : Exception(key)
     public string Key { get; } = key;
 
     public static AppException BadRequest(string key = ErrorKeys.BadRequest) => new(StatusCodes.Status400BadRequest, key);
+    public static AppException Unauthorized(string key = ErrorKeys.NotAuth) => new(StatusCodes.Status401Unauthorized, key);
+    public static AppException Forbidden(string key = ErrorKeys.Forbidden) => new(StatusCodes.Status403Forbidden, key);
     public static AppException NotFound(string key = ErrorKeys.NotFound) => new(StatusCodes.Status404NotFound, key);
     public static AppException Conflict(string key = ErrorKeys.Conflict) => new(StatusCodes.Status409Conflict, key);
 }

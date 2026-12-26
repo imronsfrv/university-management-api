@@ -4,7 +4,10 @@ using university_schedule_api.Services.Common;
 
 namespace university_schedule_api.Controllers.Common;
 
-/// <summary>GET list and GET by id. No permission checks yet: add them before the first real controller.</summary>
+/// <summary>
+/// GET list and GET by id. A controller built on this one names its permissions with
+/// <c>[ResourcePermissions]</c>.
+/// </summary>
 [ApiController]
 [Route("api/v1/[controller]")]
 public abstract class ReadController<TDto, TQuery>(IReadService<TDto, TQuery> service) : ControllerBase
