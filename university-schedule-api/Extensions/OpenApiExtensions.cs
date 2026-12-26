@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
+using university_schedule_api.Documentation;
 
 namespace university_schedule_api.Extensions;
 
@@ -7,9 +8,22 @@ public static class OpenApiExtensions
 {
     private const string Scheme = "Bearer";
 
-    /// <summary>The OpenAPI document, saying which endpoints need the access token.</summary>
-    public static IServiceCollection AddApiDocument(this IServiceCollection services) => services.AddOpenApi(options =>
+    /// <summary>The OpenAPI document in each language: /openapi/v1.json and /openapi/v1-ru.json.</summary>
+    public static IServiceCollection AddApiDocuments(this IServiceCollection services)
     {
+        services.AddSingleton<EndpointTexts>();
+        foreach (var document in DocumentLanguages.Documents)
+        {
+            services.AddApiDocument(document);
+        }
+
+        return services;
+    }
+
+    private static void AddApiDocument(this IServiceCollection services, string name) => services.AddOpenApi(name, options =>
+    {
+        options.AddOperationTransformer<EndpointDescriber>();
+
         options.AddDocumentTransformer((document, _, _) =>
         {
             document.Components ??= new OpenApiComponents();

@@ -12,7 +12,7 @@ public static class ApiExtensions
     {
         services.AddControllers(options => options.Conventions.Add(new ResourcePermissionsConvention()))
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-        services.AddApiDocument();
+        services.AddApiDocuments();
         services.AddErrorHandling();
 
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("ru");

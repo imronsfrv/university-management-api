@@ -1,0 +1,75 @@
+# Texts of the OpenAPI documents: en for /openapi/v1.json, ru for /openapi/v1-ru.json.
+# Only what an endpoint does, in one line. Examples and errors are described in the Bruno collection.
+
+# Who may call an endpoint. Which phrase to use follows from the attributes of the action.
+access:
+  anonymous:
+    en: "Access: everyone, without signing in."
+    ru: "Доступ: все, вход не нужен."
+  signed_in:
+    en: "Access: any signed-in user."
+    ru: "Доступ: любой вошедший пользователь."
+  permission:
+    en: "Access: permission {0} for the whole university."
+    ru: "Доступ: разрешение {0} на весь университет."
+  scoped_permission:
+    en: "Access: permission {0}. If it is given for a faculty or for one's own records, only those are available."
+    ru: "Доступ: разрешение {0}. Если оно выдано на факультет или на свои записи, доступны только они."
+  any_permission:
+    en: "Access: any of the permissions {0}. If they are given for a faculty or for one's own records, only those are available."
+    ru: "Доступ: любое из разрешений {0}. Если они выданы на факультет или на свои записи, доступны только они."
+
+# Controller, then action.
+endpoints:
+
+  # schedule
+  Bells:
+    GetPage:
+      en: List the bell schedule
+      ru: Расписание звонков
+    GetById:
+      en: Get the times of one pair
+      ru: Время одной пары
+    Create:
+      en: Add a pair to the bell schedule
+      ru: Добавить пару в расписание звонков
+    Update:
+      en: Change the number or the times of a pair
+      ru: Изменить номер или время пары
+    Delete:
+      en: Remove a pair from the bell schedule
+      ru: Убрать пару из расписания звонков
+
+  ScheduleEntries:
+    GetPage:
+      en: List the classes of the schedule, with filters
+      ru: Пары расписания с фильтрами
+    GetById:
+      en: Get one class of the schedule
+      ru: Одна пара расписания
+    Create:
+      en: Put a class into the schedule; a stream lecture is added for all its groups
+      ru: Поставить пару в расписание; лекция потока ставится сразу всем его группам
+    Update:
+      en: Move a class, or replace its teacher or classroom
+      ru: Перенести пару, заменить преподавателя или аудиторию
+    Delete:
+      en: Remove a class that has not been held; a stream lecture is removed for all its groups
+      ru: Убрать непроведённую пару; лекция потока убирается сразу у всех его групп
+
+  Lessons:
+    GetPage:
+      en: List the classes that have been held, with filters
+      ru: Проведённые пары с фильтрами
+    GetById:
+      en: Get one held class
+      ru: Одна проведённая пара
+    Create:
+      en: Record that a class has been held
+      ru: Отметить пару как проведённую
+    Update:
+      en: Change the topic of a held class
+      ru: Изменить тему проведённой пары
+    Delete:
+      en: Remove the record that a class has been held, if there is no attendance
+      ru: Снять отметку о проведении, если нет посещаемости

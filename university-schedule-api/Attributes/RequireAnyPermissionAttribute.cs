@@ -12,6 +12,11 @@ public sealed class RequireAnyPermissionAttribute : AuthorizeAttribute
     public const string PolicyPrefix = "any-permission:";
     public const char Separator = ',';
 
-    public RequireAnyPermissionAttribute(params string[] permissions) =>
+    public RequireAnyPermissionAttribute(params string[] permissions)
+    {
+        Permissions = permissions;
         Policy = PolicyPrefix + string.Join(Separator, permissions);
+    }
+
+    public IReadOnlyList<string> Permissions { get; }
 }
