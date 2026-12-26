@@ -83,7 +83,7 @@ The teacher records that the class took place and writes its topic. The rules:
 
 ## Who may do what
 
-These are the rights given at first; an administrator can change them.
+This is what the role itself gives; one person can also get a [personal permission](access.md).
 
 | Role | Schedule | Held classes |
 |---|---|---|
