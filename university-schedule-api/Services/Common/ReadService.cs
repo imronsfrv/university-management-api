@@ -34,6 +34,10 @@ public abstract class ReadService<TEntity, TDto, TQuery>(AppDbContext db) : IRea
     protected virtual Task<IReadOnlyList<TDto>> CompleteAsync(
         IReadOnlyList<TDto> items, CancellationToken cancellationToken) => Task.FromResult(items);
 
+    /// <summary>What only a single record comes with, not the ones in a list.</summary>
+    protected virtual Task<TDto> CompleteDetailsAsync(TDto item, CancellationToken cancellationToken) =>
+        Task.FromResult(item);
+
     public async Task<PagedResult<TDto>> GetPageAsync(TQuery request, CancellationToken cancellationToken)
     {
         var page = await Sorting.Apply(Filter(Scope(Db.Set<TEntity>().AsNoTracking()), request), request)
@@ -50,6 +54,7 @@ public abstract class ReadService<TEntity, TDto, TQuery>(AppDbContext db) : IRea
             .FirstOrDefaultAsync(cancellationToken)
             ?? throw AppException.NotFound();
 
-        return (await CompleteAsync([item], cancellationToken))[0];
+        var completed = (await CompleteAsync([item], cancellationToken))[0];
+        return await CompleteDetailsAsync(completed, cancellationToken);
     }
 }
