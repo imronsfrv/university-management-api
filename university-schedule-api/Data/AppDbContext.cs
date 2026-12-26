@@ -38,6 +38,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<LessonType> LessonTypes => Set<LessonType>();
     public DbSet<Lesson> Lessons => Set<Lesson>();
     public DbSet<Nationality> Nationalities => Set<Nationality>();
+    public DbSet<Position> Positions => Set<Position>();
     public DbSet<NormativeDocument> NormativeDocuments => Set<NormativeDocument>();
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using university_schedule_api.DTOs.Students;
 using university_schedule_api.Entities.Curricula;
 using university_schedule_api.Entities.Structure;
-using university_schedule_api.Entities.Teachers;
 using university_schedule_api.Enums;
 using university_schedule_api.Tests.Infrastructure;
 
@@ -52,10 +51,7 @@ public abstract class StudentApiTest(TestDatabase database) : ApiTest(database)
         var user = await TestUsers.CreateAsync(Database, "Teacher");
         await using (var context = Database.CreateContext())
         {
-            var teacher = new Teacher
-            {
-                LastName = Unique(), FirstName = "Тест", DepartmentId = group.Specialty.DepartmentId
-            };
+            var teacher = await TestTeachers.NewAsync(context, group.Specialty.DepartmentId);
             var year = new AcademicYear
             {
                 Name = Unique(), StartDate = new DateOnly(1980, 9, 1), EndDate = new DateOnly(1981, 6, 30)

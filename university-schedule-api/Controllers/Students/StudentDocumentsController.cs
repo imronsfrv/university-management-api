@@ -3,6 +3,7 @@ using university_schedule_api.Attributes;
 using university_schedule_api.Authorization;
 using university_schedule_api.Controllers.Common;
 using university_schedule_api.DTOs.Students;
+using university_schedule_api.Services.Common;
 using university_schedule_api.Services.Students;
 
 namespace university_schedule_api.Controllers.Students;
@@ -27,7 +28,7 @@ public class StudentDocumentsController(StudentDocumentService documents, Studen
     [RequirePermission(PermissionNames.StudentsDocumentsManage, scoped: true)]
     [HttpPost]
     [Consumes("multipart/form-data")]
-    [RequestSizeLimit(StudentFileRules.MaxScanRequestSize)]
+    [RequestSizeLimit(ScanFileRules.MaxScanRequestSize)]
     public async Task<ActionResult<StudentDocumentDto>> Create(
         [FromForm] StudentDocumentForm form, CancellationToken cancellationToken)
     {
@@ -38,7 +39,7 @@ public class StudentDocumentsController(StudentDocumentService documents, Studen
     [RequirePermission(PermissionNames.StudentsDocumentsManage, scoped: true)]
     [HttpPut("{id:int}")]
     [Consumes("multipart/form-data")]
-    [RequestSizeLimit(StudentFileRules.MaxScanRequestSize)]
+    [RequestSizeLimit(ScanFileRules.MaxScanRequestSize)]
     public async Task<ActionResult<StudentDocumentDto>> Update(
         int id, [FromForm] StudentDocumentForm form, CancellationToken cancellationToken)
     {

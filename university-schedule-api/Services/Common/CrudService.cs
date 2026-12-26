@@ -20,6 +20,10 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
     /// <summary>Rules that need other records; runs after <see cref="Apply"/>, before saving.</summary>
     protected virtual Task CheckAsync(TEntity entity, CancellationToken cancellationToken) => Task.CompletedTask;
 
+    /// <summary>What is removed together with the record, in the same save.</summary>
+    protected virtual Task RemoveDependentsAsync(TEntity entity, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
     public async Task<TDto> CreateAsync(TRequest request, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(request, cancellationToken);
@@ -47,7 +51,9 @@ public abstract class CrudService<TEntity, TDto, TQuery, TRequest>(AppDbContext 
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
     {
-        Db.Remove(await LoadAsync(id, cancellationToken));
+        var entity = await LoadAsync(id, cancellationToken);
+        await RemoveDependentsAsync(entity, cancellationToken);
+        Db.Remove(entity);
         await Db.SaveChangesAsync(cancellationToken);
     }
 

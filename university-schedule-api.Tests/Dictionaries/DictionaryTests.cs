@@ -43,6 +43,7 @@ public class DictionaryTests(TestDatabase database) : ApiTest(database)
     [InlineData("subjects")]
     [InlineData("countries")]
     [InlineData("nationalities")]
+    [InlineData("positions")]
     [InlineData("academicYears")]
     [InlineData("semesters")]
     public async Task Everyone_reads_a_dictionary_and_only_some_change_it(string dictionary)
