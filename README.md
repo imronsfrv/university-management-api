@@ -153,7 +153,8 @@ Table and column names are in Russian, the code and API routes in English. The s
 through numbered scripts, there are no EF migrations. Diagrams of the tables are in
 [db/README.md](db/README.md) (in Russian).
 
-## Licences of the libraries
+## Licence
 
+The code of this project is under the [MIT licence](LICENSE). Two of its libraries have terms of their own:
 EPPlus is used under the Polyform Noncommercial licence: a commercial product needs a paid one.
 QuestPDF is used under its Community licence.
