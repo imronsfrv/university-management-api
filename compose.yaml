@@ -1,0 +1,54 @@
+# The API with its own SQL Server, for trying it out and for frontend development.
+# Copy .env.example to .env, fill it in and run: docker compose up -d --build
+name: university-schedule
+
+services:
+  db:
+    image: &sql-server mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set it in .env}
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+    ports:
+      - "127.0.0.1:${DB_PORT:-14330}:1433"
+    volumes:
+      - db-data:/var/opt/mssql
+    healthcheck:
+      test: SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q "SELECT 1"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # Applies the scripts from db/ and exits; the API starts after that.
+  db-init:
+    image: *sql-server
+    entrypoint: ["/bin/bash", "/init-db.sh"]
+    environment:
+      SQLCMDSERVER: db
+      SQLCMDUSER: sa
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Set it in .env}
+    volumes:
+      - ./docker/init-db.sh:/init-db.sh:ro
+      - ./db:/db:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment:
+      # Development: plain HTTP, the OpenAPI document and CORS for the local frontend.
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Server=db;Database=University;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set it in .env};TrustServerCertificate=True
+      Jwt__Key: ${JWT_KEY:?Set it in .env}
+      Admin__Login: ${ADMIN_LOGIN:?Set it in .env}
+      Admin__Password: ${ADMIN_PASSWORD:?Set it in .env}
+    ports:
+      - "127.0.0.1:${API_PORT:-5253}:8080"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
