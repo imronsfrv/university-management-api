@@ -42,7 +42,8 @@ public class LessonService(
         l.ScheduleEntry.Subgroup,
         l.TeacherId,
         (l.Teacher.LastName + " " + l.Teacher.FirstName + " " + l.Teacher.MiddleName).Trim(),
-        l.Topic);
+        l.Topic,
+        l.Attendances.Any());
 
     protected override SortMap<Lesson> Sorting { get; } =
         new SortMap<Lesson>(defaultSort: "date", defaultDescending: true)
@@ -104,6 +105,15 @@ public class LessonService(
         return request.DateTo is { } to ? query.Where(l => l.ScheduleEntry.Date <= to) : query;
     }
 
+    protected override async Task<IReadOnlyList<LessonDto>> CompleteAsync(
+        IReadOnlyList<LessonDto> items, CancellationToken cancellationToken)
+    {
+        var completed = await base.CompleteAsync(items, cancellationToken);
+        return completed
+            .Select(l => l.HasAttendance ? l with { Actions = l.Actions with { CanDelete = false } } : l)
+            .ToList();
+    }
+
     protected override void Apply(Lesson entity, LessonRequest request)
     {
         entity.ScheduleEntryId = request.ScheduleEntryId;
@@ -143,7 +153,15 @@ public class LessonService(
         await scheduleLock.AcquireAsync(cancellationToken);
         var row = await RowAsync(entity.ScheduleEntryId, cancellationToken);
         var others = await OthersAsync(row, cancellationToken);
-        Db.RemoveRange(others.Where(o => o.Lesson is not null).Select(o => o.Lesson!));
+        var lessons = others.Where(o => o.Lesson is not null).Select(o => o.Lesson!).ToList();
+
+        var ids = lessons.Select(l => l.Id).Append(entity.Id).ToList();
+        if (await Db.Attendances.AnyAsync(a => ids.Contains(a.LessonId), cancellationToken))
+        {
+            throw AppException.Conflict(ErrorKeys.LessonHasAttendance);
+        }
+
+        Db.RemoveRange(lessons);
     }
 
     private async Task<ScheduleEntry> RowAsync(int id, CancellationToken cancellationToken) =>
