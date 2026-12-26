@@ -444,3 +444,143 @@ endpoints:
     Delete:
       en: Remove a document
       ru: Убрать документ
+
+  # students
+  Students:
+    GetPage:
+      en: List the short cards of students, with filters
+      ru: Краткие карточки студентов с фильтрами
+    GetById:
+      en: Get the card of a student and what of it is open to the caller
+      ru: Карточка студента и что в ней открыто вызывающему
+    Register:
+      en: Register a student together with an enrollment order
+      ru: Внести студента вместе с приказом о зачислении
+    Update:
+      en: Change the personal data; the group and status change only by orders
+      ru: Изменить личные данные; группу и статус меняют только приказы
+    Delete:
+      en: Delete a student entered by mistake
+      ru: Удалить студента, внесённого по ошибке
+
+  StudentPhoto:
+    Get:
+      en: Get the photo of a student
+      ru: Фото студента
+    Set:
+      en: Upload or replace the photo of a student
+      ru: Загрузить или заменить фото студента
+    Delete:
+      en: Remove the photo of a student
+      ru: Убрать фото студента
+
+  StudentSensitive:
+    Get:
+      en: Get the sensitive data of a student, orphanhood and disability
+      ru: Особые сведения о студенте, сиротство и инвалидность
+    Update:
+      en: Change the sensitive data of a student
+      ru: Изменить особые сведения о студенте
+
+  StudentOptions:
+    GetGenders:
+      en: List the genders with their names
+      ru: Варианты пола и их названия
+    GetMovementTypes:
+      en: List the kinds of orders about students with their names
+      ru: Виды приказов о студентах и их названия
+
+  StudentMovements:
+    GetPage:
+      en: List the orders about students, newest first
+      ru: Приказы о студентах, сначала новые
+    GetById:
+      en: Get one order
+      ru: Один приказ
+    Create:
+      en: Enter an order; it changes the group and status of the student at once
+      ru: Внести приказ; он сразу меняет группу и статус студента
+    Correct:
+      en: Correct the number or reason of an order
+      ru: Исправить номер или причину приказа
+
+  StudentParents:
+    GetPage:
+      en: List the parents of students
+      ru: Родители студентов
+    GetById:
+      en: Get one parent
+      ru: Один родитель
+    Create:
+      en: Add a parent to a student
+      ru: Добавить студенту родителя
+    Update:
+      en: Change a parent
+      ru: Изменить данные родителя
+    Delete:
+      en: Delete a parent
+      ru: Удалить родителя
+
+  StudentDocuments:
+    GetPage:
+      en: List the documents of students, without the scans
+      ru: Документы студентов без самих сканов
+    GetById:
+      en: Get one document of a student
+      ru: Один документ студента
+    Download:
+      en: Download the scan of a document
+      ru: Скачать скан документа
+    Create:
+      en: Add a document to a student, with a scan if there is one
+      ru: Добавить студенту документ, можно со сканом
+    Update:
+      en: Change a document; without a file the current scan stays
+      ru: Изменить документ; без файла остаётся прежний скан
+    DeleteFile:
+      en: Remove only the scan, the document stays
+      ru: Убрать только скан, документ останется
+    Delete:
+      en: Delete a document together with its scan
+      ru: Удалить документ вместе со сканом
+
+  # teachers
+  Teachers:
+    GetPage:
+      en: List the work cards of teachers, with filters
+      ru: Рабочие карточки преподавателей с фильтрами
+    GetById:
+      en: Get the card of a teacher; personal data only for the teacher and those who keep the cards
+      ru: Карточка преподавателя; личные данные только ему самому и тем, кто ведёт карточки
+    Create:
+      en: Add a teacher
+      ru: Добавить преподавателя
+    Update:
+      en: Change the card of a teacher
+      ru: Изменить карточку преподавателя
+    Delete:
+      en: Delete a teacher entered by mistake
+      ru: Удалить преподавателя, внесённого по ошибке
+
+  TeacherDocuments:
+    GetPage:
+      en: List the documents of teachers, without the scans
+      ru: Документы преподавателей без самих сканов
+    GetById:
+      en: Get one document of a teacher
+      ru: Один документ преподавателя
+    Download:
+      en: Download the scan of a document
+      ru: Скачать скан документа
+    Create:
+      en: Add a document to a teacher, with a scan if there is one
+      ru: Добавить преподавателю документ, можно со сканом
+    Update:
+      en: Change a document; without a file the current scan stays
+      ru: Изменить документ; без файла остаётся прежний скан
+    DeleteFile:
+      en: Remove only the scan, the document stays
+      ru: Убрать только скан, документ останется
+    Delete:
+      en: Delete a document together with its scan
+      ru: Удалить документ вместе со сканом
