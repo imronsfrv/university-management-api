@@ -4,11 +4,11 @@ using university_schedule_api.Entities.Teachers;
 
 namespace university_schedule_api.Entities.Grading;
 
+/// <summary>The result of a student: a mark from 2 to 5, pass or fail, or an absence.</summary>
 public class Grade : BaseEntity
 {
     public int AssessmentId { get; set; }
     public int StudentId { get; set; }
-    public byte Attempt { get; set; } = 1;
     public byte? Score { get; set; }
     public bool? IsPassed { get; set; }
     public bool IsAbsent { get; set; }

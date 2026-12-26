@@ -13,14 +13,13 @@ public class GradeConfiguration : BaseEntityConfiguration<Grade>
     {
         builder.Property(e => e.AssessmentId).HasColumnName("КодМероприятия");
         builder.Property(e => e.StudentId).HasColumnName("КодСтудента");
-        builder.Property(e => e.Attempt).HasColumnName("Попытка").HasDefaultValue((byte)1);
         builder.Property(e => e.Score).HasColumnName("Оценка");
         builder.Property(e => e.IsPassed).HasColumnName("Зачтено");
         builder.Property(e => e.IsAbsent).HasColumnName("Неявка");
         builder.Property(e => e.TeacherId).HasColumnName("КодПреподавателя");
         builder.Property(e => e.GradedOn).HasColumnName("ДатаВыставления");
 
-        builder.HasIndex(e => new { e.AssessmentId, e.StudentId, e.Attempt }).IsUnique().HasFilter(NotDeleted);
+        builder.HasIndex(e => new { e.AssessmentId, e.StudentId }).IsUnique().HasFilter(NotDeleted);
 
         builder.HasOne(e => e.Assessment).WithMany(e => e.Grades)
             .HasForeignKey(e => e.AssessmentId);
