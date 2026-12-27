@@ -98,4 +98,4 @@ The system gives the list of reports itself, only those the user may open. The f
 A report first becomes a common description of a document, with a heading, columns and rows, and whatever writes the
 file knows nothing about reports. So a new report has all three formats at once, and a new format has all the reports.
 
-The rules are checked by the tests in `university-schedule-api.Tests/Reports`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Reports`.

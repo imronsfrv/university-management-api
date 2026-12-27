@@ -78,4 +78,4 @@ All the code of the topic is in the `Attendances` folders.
 | `AttendanceStatisticsService` | The percentages; the database counts them |
 | `AttendanceTotalsDto` | The formula of the percentage itself |
 
-The rules are checked by the tests in `university-schedule-api.Tests/Attendances`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Attendances`.

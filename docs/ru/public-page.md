@@ -52,4 +52,4 @@
 
 Документы приходят формой с файлом, а не JSON, поэтому их контроллер написан отдельно от общего.
 
-Правила проверяют тесты в `university-schedule-api.Tests/Information`.
+Правила проверяют тесты в `UniversityManagement.Api.Tests/Information`.

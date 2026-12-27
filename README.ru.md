@@ -1,6 +1,6 @@
-# University Schedule API
+# University Management API
 
-[![CI](https://github.com/imronsfrv/university-schedule-api/actions/workflows/ci.yml/badge.svg)](https://github.com/imronsfrv/university-schedule-api/actions/workflows/ci.yml)
+[![CI](https://github.com/imronsfrv/university-management-api/actions/workflows/ci.yml/badge.svg)](https://github.com/imronsfrv/university-management-api/actions/workflows/ci.yml)
 
 [English](README.md) | **Русский**
 
@@ -31,7 +31,7 @@ Serilog, OpenAPI, EPPlus, QuestPDF. Тесты: xUnit и Moq на настоящ
 | Где | Что там |
 |---|---|
 | [docs/](docs/README.md) | Как устроена система и почему, по темам, на русском и английском |
-| [Коллекция Bruno](https://github.com/imronsfrv/university-schedule-bruno) | Каждый эндпоинт: кто может вызвать, примеры настоящих ответов, ошибки |
+| [Коллекция Bruno](https://github.com/imronsfrv/university-management-bruno) | Каждый эндпоинт: кто может вызвать, примеры настоящих ответов, ошибки |
 | OpenAPI | Краткий список эндпоинтов: что делают и кто может их вызвать |
 | [db/README.md](db/README.md) | Диаграммы таблиц |
 
@@ -40,8 +40,8 @@ Serilog, OpenAPI, EPPlus, QuestPDF. Тесты: xUnit и Moq на настоящ
 Нужен Docker с плагином Compose и около 2 ГБ свободной памяти для SQL Server.
 
 ```bash
-git clone https://github.com/imronsfrv/university-schedule-api.git
-cd university-schedule-api
+git clone https://github.com/imronsfrv/university-management-api.git
+cd university-management-api
 cp .env.example .env    # затем заполните пустые значения
 docker compose up -d --build
 ```
@@ -82,10 +82,10 @@ curl http://localhost:5253/api/v1/auth/login \
 запускает только базу и применяет скрипты. На своём сервере создайте базу `University` и выполните
 скрипты из [`db/`](db/README.md) по порядку (для `sqlcmd` нужен ключ `-I`).
 
-Настройки лежат в `university-schedule-api/appsettings.yaml`, секреты — в .NET user secrets:
+Настройки лежат в `UniversityManagement.Api/appsettings.yaml`, секреты — в .NET user secrets:
 
 ```bash
-cd university-schedule-api
+cd UniversityManagement.Api
 dotnet user-secrets set ConnectionStrings:Default "Server=localhost,14330;Database=University;User Id=sa;Password=<пароль>;TrustServerCertificate=True"
 dotnet user-secrets set Jwt:Key "$(openssl rand -hex 32)"
 dotnet user-secrets set Admin:Login "admin"
@@ -103,7 +103,7 @@ Git его не видит.
 расписание на 4 прошедшие недели и 2 будущие, посещаемость, оценки, ведомости с пересдачами и долги.
 
 - **В Docker**: укажите в `.env` `TEST_DATA=true` и `TEST_DATA_PASSWORD`, затем выполните `docker compose up -d`.
-- **Без Docker**, в папке `university-schedule-api`:
+- **Без Docker**, в папке `UniversityManagement.Api`:
 
 ```bash
 dotnet user-secrets set TestData:Password "<пароль>"
@@ -174,14 +174,14 @@ flowchart LR
 ```
 
 ```text
-university-schedule-api/         API; папки по виду кода, внутри по темам
+UniversityManagement.Api/        API; папки по виду кода, внутри по темам
 ├── Controllers/                 тонкие эндпоинты
 ├── Services/                    бизнес-правила, отчёты и выгрузка
 ├── Validators/  DTOs/           проверка ввода и контракт API
 ├── Entities/  Data/             таблицы, их описание, журнал изменений и мягкое удаление
 ├── Authorization/               проверка разрешений
 └── Resources/errors.yaml        сообщения для пользователя
-university-schedule-api.Tests/   тесты
+UniversityManagement.Api.Tests/  тесты
 db/                              пронумерованные SQL-скрипты и описание схемы
 docker/                          скрипты для Docker Compose
 ```

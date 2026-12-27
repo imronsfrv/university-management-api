@@ -19,7 +19,7 @@ How the system works and why: the business rules in plain words and where they l
 | [Reports](en/reports.md) | [Отчёты](ru/reports.md) |
 
 - Endpoints with examples and errors are in the
-  [Bruno collection](https://github.com/imronsfrv/university-schedule-bruno). Эндпоинты с примерами и ошибками
+  [Bruno collection](https://github.com/imronsfrv/university-management-bruno). Эндпоинты с примерами и ошибками
   описаны в этой коллекции Bruno.
 - A short list of endpoints and who may call them is in the OpenAPI document. Краткий список эндпоинтов и кто
   может их вызвать есть в OpenAPI: `/openapi/v1.json` (English), `/openapi/v1-ru.json` (по-русски).

@@ -77,4 +77,4 @@
 | `AttendanceStatisticsService` | Проценты; их считает база данных |
 | `AttendanceTotalsDto` | Сама формула процента |
 
-Правила проверяют тесты в `university-schedule-api.Tests/Attendances`.
+Правила проверяют тесты в `UniversityManagement.Api.Tests/Attendances`.

@@ -54,4 +54,4 @@ those who make the schedule.
 
 Documents come as a form with a file, not as JSON, so their controller is written apart from the common one.
 
-The rules are checked by the tests in `university-schedule-api.Tests/Information`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Information`.

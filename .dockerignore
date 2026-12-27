@@ -1,6 +1,6 @@
 # Only the API project goes into the image, without build results, logs and personal settings.
 *
-!university-schedule-api/
+!UniversityManagement.Api/
 **/bin/
 **/obj/
 **/logs/

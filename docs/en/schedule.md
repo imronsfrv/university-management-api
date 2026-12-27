@@ -134,4 +134,4 @@ The common order "check, save, return the record" is written once in `CrudServic
 only add their own rules to it. The frontend shows the edit and delete buttons by the `actions` field: for a held
 class it forbids both.
 
-The rules are checked by the tests in `university-schedule-api.Tests/Schedule`: their names read as a list of rules.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Schedule`: their names read as a list of rules.

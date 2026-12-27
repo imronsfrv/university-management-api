@@ -54,4 +54,4 @@
 | `TeacherScope` | Каких преподавателей открывает право: все, факультет, свой |
 | `TeacherDocumentService`, `TeacherDocumentCommandService` | Документы и сканы |
 
-Правила проверяют тесты в `university-schedule-api.Tests/Teachers`.
+Правила проверяют тесты в `UniversityManagement.Api.Tests/Teachers`.
