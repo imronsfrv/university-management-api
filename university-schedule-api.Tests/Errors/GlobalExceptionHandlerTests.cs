@@ -36,7 +36,8 @@ public class GlobalExceptionHandlerTests
         var (context, problem) = await HandleAsync(new InvalidOperationException("Password=123"));
 
         Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
-        Assert.Null(problem.ProblemDetails.Detail);
+        Assert.Equal(problem.ProblemDetails.Title, problem.ProblemDetails.Detail);
+        Assert.DoesNotContain("Password", problem.ProblemDetails.Detail);
     }
 
     private static async Task<(HttpContext, ProblemDetailsContext)> HandleAsync(Exception exception)

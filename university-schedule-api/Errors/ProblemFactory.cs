@@ -7,11 +7,15 @@ namespace university_schedule_api.Errors;
 /// <summary>Builds every error response, so they all look the same.</summary>
 public class ProblemFactory(ErrorMessages errors)
 {
-    /// <summary>Adds the title for the status and a <c>code</c> the frontend can rely on.</summary>
+    /// <summary>
+    /// Adds the title for the status, a <c>code</c> the frontend can rely on and, unless the error has
+    /// words of its own, a <c>detail</c> to show to a person.
+    /// </summary>
     public void Complete(ProblemDetails problem)
     {
         var statusKey = ErrorKeys.ForStatus(problem.Status);
         problem.Title = errors[statusKey];
+        problem.Detail ??= problem.Title;
         problem.Extensions.TryAdd("code", statusKey);
     }
 

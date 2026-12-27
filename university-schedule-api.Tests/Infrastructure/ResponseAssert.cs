@@ -11,6 +11,7 @@ public static class ResponseAssert
         Assert.Equal(status, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(code, body.GetProperty("code").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(body.GetProperty("detail").GetString()));
     }
 
     public static async Task<T> OkAsync<T>(HttpResponseMessage response, JsonSerializerOptions? options = null)
