@@ -78,6 +78,7 @@ public class AuthTests(TestDatabase database) : IAsyncLifetime
         var otherDevice = await TokensAsync(user.Login);
 
         var second = await ResponseAssert.OkAsync<TokenResponse>(await RefreshAsync(first.RefreshToken));
+        _clock.Advance(TimeSpan.FromSeconds(11));
         var reused = await RefreshAsync(first.RefreshToken);
 
         await ResponseAssert.ProblemAsync(reused, HttpStatusCode.Unauthorized, "invalid_refresh_token");
@@ -86,15 +87,36 @@ public class AuthTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Parallel_refreshes_give_out_only_one_new_pair()
+    public async Task A_lost_answer_is_given_again_and_the_pair_that_did_arrive_ends_every_session()
+    {
+        var user = await TestUsers.CreateAsync(database);
+        var first = await TokensAsync(user.Login);
+
+        var lost = await ResponseAssert.OkAsync<TokenResponse>(await RefreshAsync(first.RefreshToken));
+        var again = await ResponseAssert.OkAsync<TokenResponse>(await RefreshAsync(first.RefreshToken));
+        var current = await ResponseAssert.OkAsync<TokenResponse>(await RefreshAsync(again.RefreshToken));
+        _clock.Advance(TimeSpan.FromSeconds(11));
+        var stolen = await RefreshAsync(lost.RefreshToken);
+
+        await ResponseAssert.ProblemAsync(stolen, HttpStatusCode.Unauthorized, "invalid_refresh_token");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(current.RefreshToken)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Many_parallel_refreshes_are_taken_for_a_stolen_token()
     {
         var user = await TestUsers.CreateAsync(database);
         var tokens = await TokensAsync(user.Login);
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => RefreshAsync(tokens.RefreshToken)));
 
-        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
-        Assert.Equal(7, responses.Count(r => r.StatusCode == HttpStatusCode.Unauthorized));
+        // The exchange itself and the one forgiven repeat; the third ends every session.
+        Assert.Equal(6, responses.Count(r => r.StatusCode == HttpStatusCode.Unauthorized));
+        foreach (var response in responses.Where(r => r.StatusCode == HttpStatusCode.OK))
+        {
+            var pair = await ResponseAssert.OkAsync<TokenResponse>(response);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(pair.RefreshToken)).StatusCode);
+        }
     }
 
     [Fact]
@@ -159,6 +181,38 @@ public class AuthTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Me_names_the_linked_card()
+    {
+        var office = await _api.LoginAsync((await TestUsers.CreateAsync(database, "AcademicOffice")).Login);
+        var departmentId = (await TestStructure.CreateGroupAsync(database)).Specialty.DepartmentId;
+        var user = await TestUsers.CreateAsync(database, "Teacher");
+        await using var context = database.CreateContext();
+        var teacher = await TestTeachers.NewAsync(context, departmentId);
+        (await context.Users.SingleAsync(u => u.Id == user.Id)).Teacher = teacher;
+        await context.SaveChangesAsync();
+
+        var linked = await MeAsync(await _api.LoginAsync(user.Login));
+        var unlinked = await MeAsync(office);
+
+        Assert.Equal((teacher.Id, null), (linked.TeacherId, linked.StudentId));
+        Assert.Equal((null, null), (unlinked.TeacherId, unlinked.StudentId));
+    }
+
+    [Theory]
+    [InlineData("Teacher", true)]
+    [InlineData("Admin", true)]
+    [InlineData("Student", false)]
+    public async Task A_student_is_not_offered_the_assessments(string role, bool isShown)
+    {
+        var user = await TestUsers.CreateAsync(database, role);
+
+        var me = await MeAsync(await _api.LoginAsync(user.Login));
+
+        Assert.Equal(isShown, me.Menu.Any(m => m.Key == "assessments"));
+        Assert.Contains(me.Menu, m => m.Key == "grades");
+    }
+
+    [Fact]
     public async Task The_api_document_marks_the_endpoints_that_need_a_token()
     {
         var document = await _api.Client.GetFromJsonAsync<JsonElement>("/openapi/v1.json");
@@ -167,6 +221,15 @@ public class AuthTests(TestDatabase database) : IAsyncLifetime
         Assert.True(paths.GetProperty("/api/v1/Auth/me").GetProperty("get").TryGetProperty("security", out var security));
         Assert.True(security[0].TryGetProperty("Bearer", out _));
         Assert.False(paths.GetProperty("/api/v1/Auth/login").GetProperty("post").TryGetProperty("security", out _));
+    }
+
+    [Fact]
+    public async Task The_api_document_lists_the_names_of_enums()
+    {
+        var document = await _api.Client.GetFromJsonAsync<JsonElement>("/openapi/v1.json");
+
+        var form = document.GetProperty("components").GetProperty("schemas").GetProperty("StudyForm");
+        Assert.Equal(["FullTime", "Mixed", "Extramural"], form.GetProperty("enum").EnumerateArray().Select(n => n.GetString()));
     }
 
     [Fact]
@@ -192,6 +255,9 @@ public class AuthTests(TestDatabase database) : IAsyncLifetime
         Assert.DoesNotContain(tokens.RefreshToken, entry.Changes);
         Assert.Contains("******", entry.Changes);
     }
+
+    private static async Task<CurrentUserResponse> MeAsync(HttpClient client) =>
+        await ResponseAssert.OkAsync<CurrentUserResponse>(await client.GetAsync("/api/v1/auth/me"));
 
     private Task<HttpResponseMessage> LoginAsync(string login, string password) =>
         _api.Client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(login, password));
