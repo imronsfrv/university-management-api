@@ -1,6 +1,6 @@
-# University Schedule API
+# University Management API
 
-[![CI](https://github.com/imronsfrv/university-schedule-api/actions/workflows/ci.yml/badge.svg)](https://github.com/imronsfrv/university-schedule-api/actions/workflows/ci.yml)
+[![CI](https://github.com/imronsfrv/university-management-api/actions/workflows/ci.yml/badge.svg)](https://github.com/imronsfrv/university-management-api/actions/workflows/ci.yml)
 
 **English** | [Русский](README.ru.md)
 
@@ -31,7 +31,7 @@ Serilog, OpenAPI, EPPlus, QuestPDF. Tests: xUnit and Moq against a real SQL Serv
 | Where | What is in it |
 |---|---|
 | [docs/](docs/README.md) | How the system works and why, topic by topic, in English and Russian |
-| [Bruno collection](https://github.com/imronsfrv/university-schedule-bruno) | Every endpoint: who may call it, examples of real answers, errors |
+| [Bruno collection](https://github.com/imronsfrv/university-management-bruno) | Every endpoint: who may call it, examples of real answers, errors |
 | OpenAPI | A short list of endpoints: what they do and who may call them |
 | [db/README.md](db/README.md) | Diagrams of the tables, in Russian |
 
@@ -40,8 +40,8 @@ Serilog, OpenAPI, EPPlus, QuestPDF. Tests: xUnit and Moq against a real SQL Serv
 You need Docker with the Compose plugin and about 2 GB of free memory for SQL Server.
 
 ```bash
-git clone https://github.com/imronsfrv/university-schedule-api.git
-cd university-schedule-api
+git clone https://github.com/imronsfrv/university-management-api.git
+cd university-management-api
 cp .env.example .env    # then fill in the empty values
 docker compose up -d --build
 ```
@@ -83,10 +83,10 @@ You need the .NET 10 SDK and SQL Server. An empty server can be taken from Compo
 own, create the `University` database and run the scripts from [`db/`](db/README.md) in order
 (`sqlcmd` needs the `-I` option).
 
-Settings are in `university-schedule-api/appsettings.yaml`, secrets in .NET user secrets:
+Settings are in `UniversityManagement.Api/appsettings.yaml`, secrets in .NET user secrets:
 
 ```bash
-cd university-schedule-api
+cd UniversityManagement.Api
 dotnet user-secrets set ConnectionStrings:Default "Server=localhost,14330;Database=University;User Id=sa;Password=<password>;TrustServerCertificate=True"
 dotnet user-secrets set Jwt:Key "$(openssl rand -hex 32)"
 dotnet user-secrets set Admin:Login "admin"
@@ -104,7 +104,7 @@ If you ask for it, the API fills an empty database on startup with records like 
 4 weeks before and the 2 weeks after, attendance, grades, statements with retakes and academic debts.
 
 - **With Docker**: set `TEST_DATA=true` and `TEST_DATA_PASSWORD` in `.env`, then run `docker compose up -d`.
-- **Without Docker**, in the `university-schedule-api` folder:
+- **Without Docker**, in the `UniversityManagement.Api` folder:
 
 ```bash
 dotnet user-secrets set TestData:Password "<password>"
@@ -176,14 +176,14 @@ flowchart LR
 ```
 
 ```text
-university-schedule-api/         the API; folders by kind, then by topic
+UniversityManagement.Api/        the API; folders by kind, then by topic
 ├── Controllers/                 thin endpoints
 ├── Services/                    business rules, reports and exports
 ├── Validators/  DTOs/           input rules and the contract of the API
 ├── Entities/  Data/             tables, their mapping, audit log and soft delete
 ├── Authorization/               permission checks
 └── Resources/errors.yaml        messages shown to the user
-university-schedule-api.Tests/   tests
+UniversityManagement.Api.Tests/  tests
 db/                              numbered SQL scripts and a description of the schema
 docker/                          scripts for Docker Compose
 ```

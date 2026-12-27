@@ -141,4 +141,4 @@ showing too much.
 
 The line "who may call it" in OpenAPI comes from the same attributes.
 
-The rules are checked by the tests in `university-schedule-api.Tests/Access`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Access`.

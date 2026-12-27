@@ -97,4 +97,4 @@ A new plain dictionary needs no code in a service: a table, an entity and a cont
 Equal names are refused by unique indexes of the database, not by a check in the code: two requests at the same moment
 would both pass the check.
 
-The rules are checked by the tests in the folders `Structure` and `Dictionaries` of `university-schedule-api.Tests`.
+The rules are checked by the tests in the folders `Structure` and `Dictionaries` of `UniversityManagement.Api.Tests`.

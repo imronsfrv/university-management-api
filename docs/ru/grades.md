@@ -120,4 +120,4 @@
 | `GradeStatisticsService`, `GradeTotalsDto` | Статистика и её формулы |
 | `GradingLock` | Не даёт менять оценку, пока ведомость закрывают |
 
-Правила проверяют тесты в `university-schedule-api.Tests/Grading`.
+Правила проверяют тесты в `UniversityManagement.Api.Tests/Grading`.

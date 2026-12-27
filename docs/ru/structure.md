@@ -98,4 +98,4 @@
 Одинаковые названия запрещают уникальные индексы базы, а не проверка в коде: два одновременных запроса прошли бы
 проверку оба.
 
-Правила проверяют тесты в папках `Structure` и `Dictionaries` проекта `university-schedule-api.Tests`.
+Правила проверяют тесты в папках `Structure` и `Dictionaries` проекта `UniversityManagement.Api.Tests`.

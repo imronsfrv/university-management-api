@@ -60,4 +60,4 @@ An administrator: the log reveals data of all sections, so there is no partial a
 The old values come from the loaded object. So the code first reads a record and only then changes it, and does not use
 the bulk commands that go around this (`ExecuteUpdate`, `ExecuteDelete`) for data: the log would not see them.
 
-The rules are checked by the tests in `university-schedule-api.Tests/Audit`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Audit`.

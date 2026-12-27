@@ -122,4 +122,4 @@ All the code of the topic is in the `Curricula` folders.
 | `TeachingLoadService`, `PlannedHours`, `TeachingLoadCalculator` | The load |
 | `CurriculumScope` | Which curricula a permission opens |
 
-The rules are checked by the tests in `university-schedule-api.Tests/Curricula`, and subgroups by `SubgroupTests`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Curricula`, and subgroups by `SubgroupTests`.

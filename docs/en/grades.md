@@ -123,4 +123,4 @@ All the code of the topic is in the `Grading` folders.
 | `GradeStatisticsService`, `GradeTotalsDto` | The statistics and their formulas |
 | `GradingLock` | Keeps a grade from changing while its statement is being closed |
 
-The rules are checked by the tests in `university-schedule-api.Tests/Grading`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Grading`.

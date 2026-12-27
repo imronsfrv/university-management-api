@@ -135,4 +135,4 @@
 
 Из этих же атрибутов берётся строка «кто может вызвать» в OpenAPI.
 
-Правила проверяют тесты в `university-schedule-api.Tests/Access`.
+Правила проверяют тесты в `UniversityManagement.Api.Tests/Access`.

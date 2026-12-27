@@ -53,4 +53,4 @@ and their subjects go to somebody else.
 | `TeacherScope` | Which teachers a permission opens: all, a faculty, one's own |
 | `TeacherDocumentService`, `TeacherDocumentCommandService` | Documents and scans |
 
-The rules are checked by the tests in `university-schedule-api.Tests/Teachers`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Teachers`.

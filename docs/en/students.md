@@ -91,4 +91,4 @@ deleted.
 A place in a group is stored as a period: from which day and to which. The order, the period and the status are saved
 together, so they cannot disagree. The current group is the last period.
 
-The rules are checked by the tests in `university-schedule-api.Tests/Students`.
+The rules are checked by the tests in `UniversityManagement.Api.Tests/Students`.

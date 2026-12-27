@@ -121,4 +121,4 @@
 | `TeachingLoadService`, `PlannedHours`, `TeachingLoadCalculator` | Нагрузка |
 | `CurriculumScope` | Какие планы открывает право |
 
-Правила проверяют тесты в `university-schedule-api.Tests/Curricula`, а подгруппы — в `SubgroupTests`.
+Правила проверяют тесты в `UniversityManagement.Api.Tests/Curricula`, а подгруппы — в `SubgroupTests`.
