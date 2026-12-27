@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using university_schedule_api.DTOs.Students;
 using university_schedule_api.Enums;
@@ -84,6 +85,20 @@ public class StudentMovementTests(TestDatabase database) : StudentApiTest(databa
         {
             await ResponseAssert.ProblemAsync(response, HttpStatusCode.BadRequest, "validation_failed");
         }
+    }
+
+    [Fact]
+    public async Task An_enrollment_order_is_refused_for_one_reason_only()
+    {
+        var group = await GroupAsync();
+        var dean = await DeanAsync(group);
+        var id = (await RegisterAsync(dean, group.Id)).Id;
+
+        var response = await OrderAsync(dean, id, StudentMovementType.Enrolled, Enrolled.AddDays(1), group.Id);
+
+        await ResponseAssert.ProblemAsync(response, HttpStatusCode.BadRequest, "validation_failed");
+        var errors = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("errors");
+        Assert.Equal("type", Assert.Single(errors.EnumerateObject()).Name);
     }
 
     [Fact]
