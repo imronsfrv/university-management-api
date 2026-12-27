@@ -21,8 +21,9 @@ A document is a title, a description and one file: a regulation, an order, a sam
 - **The list has no files**, only their names and sizes. Otherwise the page with the list would download all of them.
 - **Only ordinary documents and pictures can be uploaded**, and their size is limited. Programs and web pages are not
   accepted: many people will download the file, and it must do no harm.
-- **The server tells the kind of a file by its extension.** It does not trust what the browser sent. A downloaded file
-  is saved to disk instead of being opened inside the site.
+- **The server tells the kind of a file by its extension and compares it with the first bytes.** It does not trust what
+  the browser sent, and a program renamed to PDF does not pass. A downloaded file is saved to disk instead of being
+  opened inside the site.
 
 The files are in the database with the rest of the data. So one backup has everything, and there is never a document
 whose file is lost.

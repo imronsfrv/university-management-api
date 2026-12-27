@@ -87,11 +87,16 @@ When a rule says "only if it is free", two requests of the same second could bot
 grades such changes go one after another: the second request waits for the first to finish (`TransactionLock`).
 Against equal records, such as two groups of the same name, there are unique indexes in the database.
 
+Deleting works the same way: while one request deletes a faculty, another cannot add a department to it, and the other
+way round (`ReferenceLocks`). Otherwise the department would be left without its faculty. Those who only refer to the
+same record do not wait for each other.
+
 ## Dates and time
 
 Moments are stored and sent in UTC, and the frontend turns them into local time. The dates of classes are plain dates
-without a time zone. "Today" is counted in the time zone of the university, which is in the settings: otherwise it
-would still be yesterday during the local night.
+without a time zone, always as YYYY-MM-DD: the server refuses anything else, so as not to mix up the day and the month.
+"Today" is counted in the time zone of the university, which is in the settings: otherwise it would still be yesterday
+during the local night.
 
 ## The database
 
