@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
 using university_schedule_api.Documentation;
@@ -12,6 +13,15 @@ public static class OpenApiExtensions
     public static IServiceCollection AddApiDocuments(this IServiceCollection services)
     {
         services.AddSingleton<EndpointTexts>();
+
+        // The document is built from these options, not from those of the controllers: without them it would
+        // describe the names of enums as numbers.
+        services.ConfigureHttpJsonOptions(options =>
+        {
+            options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+            options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        });
+
         foreach (var document in DocumentLanguages.Documents)
         {
             services.AddApiDocument(document);
