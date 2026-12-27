@@ -213,6 +213,33 @@ public class AuthTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_student_is_offered_only_their_studies()
+    {
+        var user = await TestUsers.CreateAsync(database, "Student");
+
+        var me = await MeAsync(await _api.LoginAsync(user.Login));
+
+        Assert.Equal(
+            ["schedule", "grades", "attendance", "academicDebts", "curricula", "announcements", "normativeDocuments"],
+            me.Menu.Select(m => m.Key));
+    }
+
+    [Theory]
+    [InlineData("Teacher", false, true)]
+    [InlineData("AcademicOffice", true, false)]
+    [InlineData("Admin", true, true)]
+    public async Task The_dictionaries_are_offered_to_those_who_edit_them(string role, bool edits, bool seesStudents)
+    {
+        var user = await TestUsers.CreateAsync(database, role);
+
+        var me = await MeAsync(await _api.LoginAsync(user.Login));
+
+        Assert.Equal(edits, me.Menu.Any(m => m.Section.Key == "dictionaries"));
+        Assert.Equal(edits, me.Menu.Any(m => m.Key == "teachers"));
+        Assert.Equal(seesStudents, me.Menu.Any(m => m.Key == "students"));
+    }
+
+    [Fact]
     public async Task The_api_document_marks_the_endpoints_that_need_a_token()
     {
         var document = await _api.Client.GetFromJsonAsync<JsonElement>("/openapi/v1.json");

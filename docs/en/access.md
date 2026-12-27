@@ -106,10 +106,19 @@ In both cases access is gone at once.
 
 ## The menu
 
-After signing in the frontend gets the list of menu items. An item is shown when there is a permission to open it, and
-the pages for everyone are seen by any signed-in user. A hidden item is a convenience, not protection: every address
-checks the rights itself. A student is not offered the assessments: their own results are among the grades, and the list
-of assessments is always empty for them.
+After signing in the frontend gets the list of menu items. They are grouped by what a person comes to do: studies,
+journal, planning, information, management and dictionaries.
+
+An item is shown when the person has something to do there, not merely when they may read it:
+
+- the structure of the university, the bells and the dictionaries are offered only to those who change them. Everyone
+  else sees this data inside forms and filters;
+- there is no section for a single record of one's own: a student's or a teacher's own card opens in the profile;
+- a student is not offered the assessments: their own results are among the grades, and this list is always empty for
+  them;
+- announcements and documents are seen by any signed-in user.
+
+A hidden item is a convenience, not protection: every address checks the rights itself.
 
 ## How the code does it
 
