@@ -22,8 +22,7 @@ public class EntityLifecycleInterceptor(TimeProvider time) : SaveChangesIntercep
             context.ChangeTracker.DetectChanges();
 
             // The database cannot check these: for it a deleted record still exists.
-            await ReferenceGuard.EnsureNotInUseAsync(context, cancellationToken);
-            await ReferenceGuard.EnsureReferencesExistAsync(context, cancellationToken);
+            await ReferenceGuard.EnsureAsync(context, cancellationToken);
 
             Stamp(context);
         }

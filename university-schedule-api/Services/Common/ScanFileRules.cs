@@ -32,11 +32,15 @@ public static class ScanFileRules
         : content.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) ? Png
         : null;
 
+    /// <summary>The type of a scan, or null when it is neither PDF nor a picture.</summary>
+    public static string? ScanType(ReadOnlySpan<byte> content) =>
+        content.StartsWith("%PDF-"u8) ? Pdf : ImageType(content);
+
     public static async Task<(byte[] Content, string ContentType)> ReadScanAsync(
         IFormFile file, CancellationToken cancellationToken)
     {
         var content = await ReadAsync(file, MaxScanSize, "Файл больше 10 МБ", cancellationToken);
-        var type = content.AsSpan().StartsWith("%PDF-"u8) ? Pdf : ImageType(content);
+        var type = ScanType(content);
 
         return type is not null && type == ScanExtensions.GetValueOrDefault(Path.GetExtension(file.FileName))
             ? (content, type)

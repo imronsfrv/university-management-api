@@ -6,7 +6,8 @@ using university_schedule_api.Services.CurrentUser;
 namespace university_schedule_api.Data.Audit;
 
 /// <summary>
-/// Writes every insert, update and delete to the audit log, in the same transaction as the change itself.
+/// Writes every insert, update and delete to the audit log, in the same transaction as the change itself:
+/// <see cref="AppDbContext"/> opens one for every save.
 /// Old values come from the change tracker, so load an entity before changing or removing it.
 /// <c>ExecuteUpdate</c>, <c>ExecuteDelete</c> and raw SQL are not seen here.
 /// </summary>
@@ -14,33 +15,26 @@ public class AuditInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
 {
     private readonly Dictionary<DbContext, PendingAudit> _pending = [];
 
-    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
     {
-        if (Capture(eventData.Context) is { } pending && eventData.Context!.Database.CurrentTransaction is null)
+        // Remembered now: old values are gone once the save succeeds.
+        if (eventData.Context is { } context && PendingAudit.Capture(context) is { } pending)
         {
-            pending.Transaction = await eventData.Context.Database.BeginTransactionAsync(cancellationToken);
+            _pending[context] = pending;
         }
 
-        return result;
+        return ValueTask.FromResult(result);
     }
 
     public override async ValueTask<int> SavedChangesAsync(
         SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is { } context && _pending.Remove(context, out var pending))
+        if (eventData.Context is { } context
+            && _pending.Remove(context, out var pending)
+            && AddLog(context, pending))
         {
-            // Disposing an uncommitted transaction rolls it back.
-            await using var transaction = pending.Transaction;
-            if (AddLog(context, pending))
-            {
-                await context.SaveChangesAsync(cancellationToken);
-            }
-
-            if (transaction is not null)
-            {
-                await transaction.CommitAsync(cancellationToken);
-            }
+            await context.SaveChangesAsync(cancellationToken);
         }
 
         return result;
@@ -59,10 +53,6 @@ public class AuditInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
         Discard(eventData.Context);
         return Task.CompletedTask;
     }
-
-    /// <summary>Remembers what is about to change; old values are gone once the save succeeds.</summary>
-    private PendingAudit? Capture(DbContext? context) =>
-        context is not null && PendingAudit.Capture(context) is { } pending ? _pending[context] = pending : null;
 
     private bool AddLog(DbContext context, PendingAudit pending)
     {
@@ -86,9 +76,9 @@ public class AuditInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
 
     private void Discard(DbContext? context)
     {
-        if (context is not null && _pending.Remove(context, out var pending))
+        if (context is not null)
         {
-            pending.Transaction?.Dispose();
+            _pending.Remove(context);
         }
     }
 }

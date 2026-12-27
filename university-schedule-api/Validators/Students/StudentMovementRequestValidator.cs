@@ -15,7 +15,10 @@ public class StudentMovementRequestValidator : AbstractValidator<StudentMovement
             .WithMessage("Зачисление оформляется при регистрации студента");
 
         When(r => r.Type is StudentMovementType.Transferred or StudentMovementType.Reinstated,
-                () => RuleFor(r => r.GroupId).NotNull().GreaterThan(0).WithName("Группа"))
-            .Otherwise(() => RuleFor(r => r.GroupId).Null().WithMessage("Для этого приказа группа не указывается"));
+            () => RuleFor(r => r.GroupId).NotNull().GreaterThan(0).WithName("Группа"));
+        // Not for a wrong kind of order: that is what has to be corrected first.
+        When(r => r.Type is StudentMovementType.AcademicLeave or StudentMovementType.ReturnedFromLeave
+                or StudentMovementType.Expelled or StudentMovementType.Graduated,
+            () => RuleFor(r => r.GroupId).Null().WithMessage("Для этого приказа группа не указывается"));
     }
 }

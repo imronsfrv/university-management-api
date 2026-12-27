@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Microsoft.EntityFrameworkCore.Storage;
 using university_schedule_api.Entities.Audit;
 
 namespace university_schedule_api.Data.Audit;
@@ -11,8 +10,6 @@ internal sealed class PendingAudit
     private readonly List<Item> _items;
 
     private PendingAudit(List<Item> items) => _items = items;
-
-    public IDbContextTransaction? Transaction { get; set; }
 
     /// <summary>Null when there is nothing to log.</summary>
     public static PendingAudit? Capture(DbContext context)

@@ -59,6 +59,9 @@ public class NormativeDocumentTests(TestDatabase database) : ApiTest(database)
         [
             await office.PostAsync(Url, Form("Без файла")),
             await office.PostAsync(Url, Form("Программа", "virus.exe", [1])),
+            await office.PostAsync(Url, Form("Переименованная программа", "virus.pdf", "MZ program"u8.ToArray())),
+            await office.PostAsync(Url, Form("Переименованный PDF", "document.docx", "%PDF-1.7 test"u8.ToArray())),
+            await office.PostAsync(Url, Form("Не текст", "text.txt", [77, 90, 0, 0])),
             await office.PostAsync(Url, Form("Пустой", "empty.pdf", [])),
             await office.PostAsync(Url, Form("Большой", "big.pdf", new byte[10 * 1024 * 1024 + 1]))
         ];
@@ -67,6 +70,19 @@ public class NormativeDocumentTests(TestDatabase database) : ApiTest(database)
         {
             await ResponseAssert.ProblemAsync(response, HttpStatusCode.BadRequest, "validation_failed");
         }
+    }
+
+    [Theory]
+    [InlineData("document.doc", new byte[] { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1 })]
+    [InlineData("table.XLSX", new byte[] { 0x50, 0x4B, 0x03, 0x04, 0x14 })]
+    [InlineData("picture.jpg", new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 })]
+    [InlineData("text.txt", new byte[] { 0xD0, 0x9F })]
+    [InlineData("utf16.txt", new byte[] { 0xFF, 0xFE, 0x1F, 0x04, 0x20, 0x00 })]
+    public async Task A_file_that_is_what_its_extension_says_is_accepted(string name, byte[] content)
+    {
+        var office = await SignInAsync("AcademicOffice");
+
+        Assert.Equal(HttpStatusCode.Created, (await office.PostAsync(Url, Form(Unique(), name, content))).StatusCode);
     }
 
     private static MultipartFormDataContent Form(string title, string? fileName = null, byte[]? content = null)

@@ -52,11 +52,16 @@ public class NormativeDocumentCommandService(AppDbContext db, IValidator<Normati
 
         using var content = new MemoryStream();
         await file.CopyToAsync(content, cancellationToken);
+        var bytes = content.ToArray();
+        if (!DocumentFileRules.Matches(file.FileName, bytes))
+        {
+            throw FieldError.For("File", "Содержимое файла не соответствует его расширению");
+        }
 
         // Only the name: some clients send a whole path.
         document.FileName = Path.GetFileName(file.FileName);
         document.ContentType = DocumentFileRules.ContentTypeOf(document.FileName)!;
-        document.Content = content.ToArray();
+        document.Content = bytes;
         document.Size = document.Content.Length;
     }
 
