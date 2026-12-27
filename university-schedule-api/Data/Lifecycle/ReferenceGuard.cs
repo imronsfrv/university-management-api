@@ -11,7 +11,7 @@ namespace university_schedule_api.Data.Lifecycle;
 
 /// <summary>
 /// With soft delete the foreign keys no longer protect the data, so the same rules are checked here.
-/// The check runs just before the save: two requests in the very same moment could both pass it.
+/// The checks run just before the save and in its transaction, under <see cref="ReferenceLocks"/>.
 /// </summary>
 internal static class ReferenceGuard
 {
@@ -21,11 +21,28 @@ internal static class ReferenceGuard
     private static readonly MethodInfo CountReferencing = Method(nameof(CountReferencingAsync));
     private static readonly MethodInfo CountExisting = Method(nameof(CountExistingAsync));
 
-    /// <summary>A record that others point to cannot be removed, unless they are removed with it.</summary>
-    public static async Task EnsureNotInUseAsync(DbContext context, CancellationToken cancellationToken)
+    public static async Task EnsureAsync(DbContext context, CancellationToken cancellationToken)
     {
         var deleted = context.ChangeTracker.Entries().Where(e => e.State == EntityState.Deleted).ToList();
+        var links = context.ChangeTracker.Entries()
+            .Where(e => e.State is EntityState.Added or EntityState.Modified)
+            .Where(e => !DoNotBlock.Contains(e.Metadata.ClrType))
+            .SelectMany(ChangedLinks)
+            .ToList();
 
+        await ReferenceLocks.AcquireAsync(
+            context,
+            deleted.Where(e => e.Entity is BaseEntity).Select(e => (e.Metadata.ClrType, ((BaseEntity)e.Entity).Id)),
+            links,
+            cancellationToken);
+        await EnsureNotInUseAsync(context, deleted, cancellationToken);
+        await EnsureReferencesExistAsync(context, deleted, links, cancellationToken);
+    }
+
+    /// <summary>A record that others point to cannot be removed, unless they are removed with it.</summary>
+    private static async Task EnsureNotInUseAsync(
+        DbContext context, IReadOnlyList<EntityEntry> deleted, CancellationToken cancellationToken)
+    {
         foreach (var entry in deleted.Where(e => e.Entity is BaseEntity))
         {
             var id = ((BaseEntity)entry.Entity).Id;
@@ -48,20 +65,17 @@ internal static class ReferenceGuard
     }
 
     /// <summary>A new or changed link must not lead to a deleted or missing record.</summary>
-    public static async Task EnsureReferencesExistAsync(DbContext context, CancellationToken cancellationToken)
+    private static async Task EnsureReferencesExistAsync(
+        DbContext context,
+        IReadOnlyList<EntityEntry> deleted,
+        IReadOnlyList<(Type Principal, int Id)> links,
+        CancellationToken cancellationToken)
     {
-        var links = context.ChangeTracker.Entries()
-            .Where(e => e.State is EntityState.Added or EntityState.Modified)
-            .Where(e => !DoNotBlock.Contains(e.Metadata.ClrType))
-            .SelectMany(ChangedLinks)
-            .ToList();
-
         foreach (var group in links.GroupBy(link => link.Principal, link => link.Id))
         {
             var ids = group.Distinct().ToList();
-            var removedNow = context.ChangeTracker.Entries().Any(e =>
-                e.State == EntityState.Deleted && e.Entity is BaseEntity entity
-                && e.Metadata.ClrType == group.Key && ids.Contains(entity.Id));
+            var removedNow = deleted.Any(e =>
+                e.Entity is BaseEntity entity && e.Metadata.ClrType == group.Key && ids.Contains(entity.Id));
 
             if (removedNow || await InvokeAsync(CountExisting, group.Key, context, ids, cancellationToken) < ids.Count)
             {
