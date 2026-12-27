@@ -16,6 +16,8 @@ public class UserAccessProvider(AppDbContext db) : IUserAccessProvider
             {
                 u.Login,
                 u.DisplayName,
+                u.TeacherId,
+                u.StudentId,
                 Roles = u.UserRoles.Select(r => new UserRoleInfo(r.Role.Name, r.Role.Title, r.FacultyId)).ToList()
             })
             .FirstOrDefaultAsync(cancellationToken);
@@ -25,7 +27,8 @@ public class UserAccessProvider(AppDbContext db) : IUserAccessProvider
         }
 
         var grants = await GrantsAsync([userId], cancellationToken);
-        return new UserAccess(userId, user.Login, user.DisplayName, user.Roles, grants[userId].ToList());
+        return new UserAccess(
+            userId, user.Login, user.DisplayName, user.Roles, grants[userId].ToList(), user.TeacherId, user.StudentId);
     }
 
     public async Task<ILookup<int, PermissionGrant>> GrantsAsync(

@@ -8,7 +8,9 @@ public record UserAccess(
     string Login,
     string DisplayName,
     IReadOnlyList<UserRoleInfo> Roles,
-    IReadOnlyList<PermissionGrant> Grants)
+    IReadOnlyList<PermissionGrant> Grants,
+    int? TeacherId = null,
+    int? StudentId = null)
 {
     public bool IsSuperAdmin => Grants.Contains(PermissionGrant.Everything);
 

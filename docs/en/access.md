@@ -21,6 +21,10 @@ disabled or loses a permission, it works at once.
 somebody has a copy of it. The system cannot tell which of the two is the real user, so it ends all their sessions and
 they sign in again. Hence a rule for the frontend: never refresh with two requests at the same time.
 
+There is one exception. The answer to an exchange may be lost: the page was closed or the connection broke. So the old
+token is taken once more within ten seconds (`Auth:RefreshRetrySeconds`), and the pair that did not arrive stops
+working. If somebody does use that pair, all the sessions end, as after a theft.
+
 The database holds a hash of the token, not the token: a stolen copy of the database lets nobody in.
 
 ## Passwords
@@ -104,7 +108,8 @@ In both cases access is gone at once.
 
 After signing in the frontend gets the list of menu items. An item is shown when there is a permission to open it, and
 the pages for everyone are seen by any signed-in user. A hidden item is a convenience, not protection: every address
-checks the rights itself.
+checks the rights itself. A student is not offered the assessments: their own results are among the grades, and the list
+of assessments is always empty for them.
 
 ## How the code does it
 

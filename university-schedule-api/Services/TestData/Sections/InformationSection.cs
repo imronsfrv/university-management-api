@@ -9,18 +9,17 @@ namespace university_schedule_api.Services.TestData.Sections;
 /// <summary>The page for everyone: bells, announcements and normative documents.</summary>
 public class InformationSection(TestDataSession session, TestUniversity university) : ITestDataSection
 {
-    private const int PairCount = 6;
-    private static readonly TimeOnly FirstPair = new(8, 0);
     private static readonly TimeSpan PairLength = TimeSpan.FromMinutes(90);
-    private static readonly TimeSpan PairWithBreak = TimeSpan.FromMinutes(100);
+
+    /// <summary>Lunch is from 13 to 14.</summary>
+    private static readonly TimeOnly[] Starts = [new(8, 0), new(9, 40), new(11, 20), new(14, 0), new(15, 40)];
 
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
-        for (byte pair = 1; pair <= PairCount; pair++)
+        foreach (var (index, start) in Starts.Index())
         {
-            var start = FirstPair.Add(PairWithBreak * (pair - 1));
             await session.CreateAsync<BellDto, PageRequest, BellRequest>(
-                new(pair, start, start.Add(PairLength)), cancellationToken);
+                new((byte)(index + 1), start, start.Add(PairLength)), cancellationToken);
         }
 
         for (var number = 1; number <= 3; number++)

@@ -73,8 +73,10 @@ public class AuthService(
             ?? throw AppException.Unauthorized(ErrorKeys.InvalidRefreshToken);
         var now = time.GetUtcNow().UtcDateTime;
 
+        var lost = await LostAnswerAsync(token, now, cancellationToken);
+
         // A token that was already exchanged comes back: someone has a copy, so every session ends.
-        if (token.RevokedAt is not null && token.ReplacedById is not null)
+        if (token.RevokedAt is not null && token.ReplacedById is not null && lost is null)
         {
             await sessions.EndAllAsync(token.UserId, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
@@ -82,15 +84,17 @@ public class AuthService(
             throw AppException.Unauthorized(ErrorKeys.InvalidRefreshToken);
         }
 
-        if (token.RevokedAt is not null || token.ExpiresAt <= now || !token.User.IsActive)
+        // The pair nobody received is replaced instead of the token that asked for it.
+        var replaced = lost ?? token;
+        if (replaced.RevokedAt is not null || token.ExpiresAt <= now || !token.User.IsActive)
         {
             throw AppException.Unauthorized(ErrorKeys.InvalidRefreshToken);
         }
 
         currentUser.ActAs(token.UserId);
         var (response, stored) = tokens.Issue(token.UserId);
-        token.RevokedAt = now;
-        token.ReplacedBy = stored;
+        replaced.RevokedAt = now;
+        replaced.ReplacedBy = stored;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
@@ -168,6 +172,25 @@ public class AuthService(
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// The new token whose answer may not have arrived: the page was closed during the exchange, and the old
+    /// token comes again at once. Forgiven once: the new token is revoked as exchanged, so if someone did get
+    /// it and uses it later, that is a stolen copy again.
+    /// </summary>
+    private async Task<RefreshToken?> LostAnswerAsync(
+        RefreshToken token, DateTime now, CancellationToken cancellationToken)
+    {
+        if (token.ReplacedById is null
+            || token.RevokedAt is not { } revokedAt
+            || now - revokedAt > TimeSpan.FromSeconds(options.Value.RefreshRetrySeconds))
+        {
+            return null;
+        }
+
+        var next = await db.RefreshTokens.FirstAsync(t => t.Id == token.ReplacedById, cancellationToken);
+        return next.RevokedAt is null ? next : null;
     }
 
     private Task<RefreshToken?> FindTokenAsync(string refreshToken, CancellationToken cancellationToken)

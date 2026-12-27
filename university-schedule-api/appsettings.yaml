@@ -23,6 +23,7 @@ Jwt:
 
 Auth:
   RefreshTokenDays: 7
+  RefreshRetrySeconds: 10
   MaxFailedLogins: 5
   LockoutMinutes: 15
 
