@@ -21,11 +21,13 @@ public class BellsAndAnnouncementsTests(TestDatabase database) : ApiTest(databas
         var overlapping = await office.PostAsJsonAsync("/api/v1/bells", new BellRequest(3, Time(11, 0), Time(12, 0)));
         var outOfOrder = await office.PostAsJsonAsync("/api/v1/bells", new BellRequest(3, Time(7, 0), Time(7, 30)));
         var sameNumber = await office.PostAsJsonAsync("/api/v1/bells", new BellRequest(1, Time(8, 0), Time(9, 0)));
+        var sixth = await office.PostAsJsonAsync("/api/v1/bells", new BellRequest(6, Time(17, 20), Time(18, 50)));
         var forbidden = await nobody.PostAsJsonAsync("/api/v1/bells", new BellRequest(4, Time(15, 0), Time(16, 0)));
 
         Assert.Equal([1, 2], (await ListAsync<BellDto>(nobody, "bells")).Select(b => (int)b.PairNumber));
         await ResponseAssert.ProblemAsync(overlapping, HttpStatusCode.BadRequest, "validation_failed");
         await ResponseAssert.ProblemAsync(outOfOrder, HttpStatusCode.BadRequest, "validation_failed");
+        await ResponseAssert.ProblemAsync(sixth, HttpStatusCode.BadRequest, "validation_failed");
         await ResponseAssert.ProblemAsync(sameNumber, HttpStatusCode.Conflict, "already_exists");
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Api.Client.GetAsync("/api/v1/bells")).StatusCode);

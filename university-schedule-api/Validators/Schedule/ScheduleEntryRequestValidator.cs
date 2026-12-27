@@ -10,7 +10,7 @@ public class ScheduleEntryRequestValidator : AbstractValidator<ScheduleEntryRequ
     {
         RuleFor(r => r.TeachingAssignmentId).Reference("Дисциплина");
         RuleFor(r => r.Date).NotEmpty().WithName("Дата");
-        RuleFor(r => r.PairNumber).InclusiveBetween((byte)1, (byte)8).WithName("Пара");
+        RuleFor(r => r.PairNumber).PairNumber("Пара");
         RuleFor(r => r.ClassroomId).Reference("Аудитория");
         RuleFor(r => r.TeacherId).GreaterThan(0).WithName("Преподаватель");
     }

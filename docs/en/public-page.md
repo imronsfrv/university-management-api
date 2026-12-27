@@ -30,7 +30,7 @@ whose file is lost.
 
 ## Bells
 
-The times of classes are the same for the whole university. Their rules are described in the [schedule](schedule.md),
+The times of classes are the same for the whole university. There are at most five pairs a day. Their rules are described in the [schedule](schedule.md),
 where they are used.
 
 ## Who may do what

@@ -7,7 +7,7 @@ public class BellRequestValidator : AbstractValidator<BellRequest>
 {
     public BellRequestValidator()
     {
-        RuleFor(r => r.PairNumber).InclusiveBetween((byte)1, (byte)8).WithName("Номер пары");
+        RuleFor(r => r.PairNumber).PairNumber("Номер пары");
         RuleFor(r => r.EndTime).GreaterThan(r => r.StartTime)
             .WithMessage("Время окончания должно быть позже времени начала");
     }
