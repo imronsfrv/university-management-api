@@ -15,7 +15,7 @@ public class BellsAndAnnouncementsTests(TestDatabase database) : ApiTest(databas
     {
         var office = await SignInAsync("AcademicOffice");
         var nobody = await SignInAsync();
-        await PostAsync<BellDto>(office, "bells", new BellRequest(2, Time(9, 40), Time(11, 10)));
+        await PostAsync<BellDto>(office, "bells", new BellRequest(2, Time(9, 45), Time(11, 15)));
         await PostAsync<BellDto>(office, "bells", new BellRequest(1, Time(8, 0), Time(9, 30)));
 
         var overlapping = await office.PostAsJsonAsync("/api/v1/bells", new BellRequest(3, Time(11, 0), Time(12, 0)));

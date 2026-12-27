@@ -11,8 +11,8 @@ public class InformationSection(TestDataSession session, TestUniversity universi
 {
     private static readonly TimeSpan PairLength = TimeSpan.FromMinutes(90);
 
-    /// <summary>Lunch is from 13 to 14.</summary>
-    private static readonly TimeOnly[] Starts = [new(8, 0), new(9, 40), new(11, 20), new(14, 0), new(15, 40)];
+    /// <summary>Breaks are 15 minutes, lunch is from 13 to 14.</summary>
+    private static readonly TimeOnly[] Starts = [new(8, 0), new(9, 45), new(11, 30), new(14, 0), new(15, 45)];
 
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
